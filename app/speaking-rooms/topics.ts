@@ -196,9 +196,30 @@ export const DAILY_TOPICS: DailyTopic[] = [
   },
 ];
 
-/** Topic for a given date (uses the weekday). */
+/** Weekday (0 = Sunday) in Nepal time — the topic rotates on NPT, not device time. */
+function nptWeekday(date: Date): number {
+  const short = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kathmandu",
+    weekday: "short",
+  }).format(date);
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(short);
+}
+
+/** Hour (0–23) right now in Nepal time. */
+export function nptHourNow(date: Date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kathmandu",
+      hour: "numeric",
+      hour12: false,
+    }).format(date),
+  );
+}
+
+/** Topic for a given date (uses the NPT weekday). */
 export function getTopicForDate(date: Date): DailyTopic {
-  return DAILY_TOPICS[date.getDay()];
+  const day = nptWeekday(date);
+  return DAILY_TOPICS[day === -1 ? date.getDay() : day];
 }
 
 /** Topic for today. */
@@ -206,9 +227,17 @@ export function getTodayTopic(): DailyTopic {
   return getTopicForDate(new Date());
 }
 
-/** Weekday name for a given date, e.g. "Monday". */
+/** Weekday name for a given date, e.g. "Monday" (Nepal time). */
 export function getWeekdayName(date: Date): string {
-  return date.toLocaleDateString("en-US", { weekday: "long" });
+  return date.toLocaleDateString("en-US", {
+    timeZone: "Asia/Kathmandu",
+    weekday: "long",
+  });
+}
+
+/** Find a topic by its title, e.g. a topic saved on a custom room. */
+export function findTopicByTitle(title: string): DailyTopic | undefined {
+  return DAILY_TOPICS.find((topic) => topic.title === title);
 }
 
 /**
@@ -224,9 +253,33 @@ export function sanitizeSlug(value: string): string {
     .slice(0, 60);
 }
 
-/** True when the value is a safe room slug. */
+/** True when the value is a safe room slug (no leading/trailing/double dashes). */
 export function isValidSlug(value: string): boolean {
-  return /^[a-z0-9-]+$/.test(value) && value.length > 0;
+  return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && value.length <= 60;
+}
+
+/** Short random suffix (e.g. "x7k2") so a room link cannot be guessed. */
+export function randomSuffix(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+/**
+ * Make a slug unique among existing slugs: if the base is taken, append a
+ * random suffix (retrying a few times). Used for custom rooms so two long
+ * names that truncate to the same slug never collide.
+ */
+export function uniqueSlug(base: string, existing: string[]): string {
+  if (!existing.includes(base)) return base;
+  for (let i = 0; i < 5; i++) {
+    const candidate = `${base}-${randomSuffix()}`.slice(0, 60);
+    if (!existing.includes(candidate)) return candidate;
+  }
+  return `${base}-${Date.now().toString(36)}`.slice(0, 60);
 }
 
 /** Full Jitsi room name for a slug, e.g. "ieltspro-beginner". */
@@ -237,9 +290,11 @@ export function jitsiRoomName(slug: string): string {
 /** Jitsi meeting URL for a slug, with an optional display name. */
 export function jitsiUrl(slug: string, displayName?: string): string {
   const base = `https://meet.jit.si/${jitsiRoomName(slug)}`;
-  const name = (displayName ?? "").trim();
+  // Pass the name as-is (plain space, quotes only): encoding it with
+  // encodeURIComponent can show literally as %20 in the call.
+  const name = (displayName ?? "").trim().replace(/["\r\n]/g, "");
   if (!name) return base;
-  return `${base}#userInfo.displayName="${encodeURIComponent(name)}"`;
+  return `${base}#userInfo.displayName="${name}"`;
 }
 
 /** Turn a slug like "my-english-room" into a readable title. */
@@ -251,7 +306,23 @@ export function prettifySlug(slug: string): string {
     .join(" ");
 }
 
-/** Copy text to the clipboard, with a fallback for older browsers. */
+/** True when a stored "My room" entry is complete and well-formed. */
+export function isValidMyRoom(room: unknown): room is MyRoom {
+  if (!room || typeof room !== "object") return false;
+  const r = room as Partial<MyRoom>;
+  return (
+    typeof r.slug === "string" &&
+    isValidSlug(r.slug) &&
+    typeof r.name === "string" &&
+    r.name.trim().length > 0 &&
+    (r.level === "Beginner" ||
+      r.level === "Intermediate" ||
+      r.level === "Advanced") &&
+    (r.kind === "Group" || r.kind === "1-to-1") &&
+    typeof r.topic === "string" &&
+    r.topic.length > 0
+  );
+}
 export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {

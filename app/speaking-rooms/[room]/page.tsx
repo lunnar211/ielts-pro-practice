@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowLeft,
   Check,
   Copy,
   Hand,
+  Loader2,
   LogOut,
   ShieldAlert,
+  Video,
+  VideoOff,
 } from "lucide-react";
 import {
   copyText,
+  findTopicByTitle,
   getTodayTopic,
   getWeekdayName,
+  isValidMyRoom,
   isValidSlug,
   jitsiUrl,
   prettifySlug,
@@ -29,6 +35,11 @@ const LEVEL_BY_SLUG: Record<string, string> = {
   advanced: "Advanced",
 };
 
+const primaryBtn =
+  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-accent px-5 py-3 text-base font-semibold text-white transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 active:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-light dark:text-[#042F2E] dark:hover:bg-accent-lightHover";
+const secondaryBtn =
+  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-line bg-transparent px-4 py-3 text-base font-semibold text-accent transition-colors duration-200 hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-lineDark dark:text-accent-light dark:hover:bg-accent-tintDark";
+
 export default function SpeakingRoomPage({
   params,
 }: {
@@ -36,13 +47,23 @@ export default function SpeakingRoomPage({
 }) {
   const slug = params.room.toLowerCase();
   const valid = isValidSlug(slug);
-  const topic = getTodayTopic();
+  const todayTopic = getTodayTopic();
   const weekdayName = getWeekdayName(new Date());
 
   const [displayName, setDisplayName] = useState("");
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [savedRoom, setSavedRoom] = useState<MyRoom | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const [joined, setJoined] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [iframeKey, setIframeKey] = useState(0);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const copyTimeout = useRef<number | null>(null);
 
+  // Read the saved name/room once, BEFORE the call is shown, so the first
+  // call link already has the name — no double load, no re-join.
   useEffect(() => {
     try {
       const raw = localStorage.getItem("ielts-profile");
@@ -56,40 +77,65 @@ export default function SpeakingRoomPage({
     try {
       const raw = localStorage.getItem(MY_ROOMS_KEY);
       if (raw) {
-        const rooms = JSON.parse(raw) as MyRoom[];
+        const rooms = JSON.parse(raw) as unknown;
         const found = Array.isArray(rooms)
-          ? rooms.find((room) => room.slug === slug)
+          ? rooms.find(
+              (room): room is MyRoom =>
+                isValidMyRoom(room) && room.slug === slug,
+            )
           : undefined;
         if (found) setSavedRoom(found);
       }
     } catch {
       // No saved rooms — the call still works.
     }
+    setProfileLoaded(true);
   }, [slug]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeout.current !== null) window.clearTimeout(copyTimeout.current);
+    };
+  }, []);
+
+  // 20-second load timeout once the call starts.
+  useEffect(() => {
+    if (!joined || !isLoading) return;
+    const timer = window.setTimeout(() => {
+      setIsLoading(false);
+      setLoadError(true);
+    }, 20000);
+    return () => window.clearTimeout(timer);
+  }, [joined, isLoading, iframeKey]);
 
   if (!valid) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Room not found
-        </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">
-          This room name is not correct. Room names can only use small
-          letters, numbers, and dashes.
-        </p>
-        <Link
-          href="/speaking-rooms"
-          className="mt-4 inline-flex items-center gap-1 rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Speaking Rooms
-        </Link>
+      <div className="bg-paper font-body text-ink dark:bg-paperDark dark:text-inkDark">
+        <div className="mx-auto max-w-4xl px-4 pb-12 pt-8 sm:px-6">
+          <h1 className="font-display text-[32px] font-extrabold leading-[38px] tracking-[-0.5px]">
+            Room not found
+          </h1>
+          <p className="mt-3 max-w-[65ch] text-base leading-6 text-muted dark:text-mutedDark">
+            This room name is not correct. Room names can only use English
+            letters (a–z), numbers, and dashes.
+          </p>
+          <Link href="/speaking-rooms" className={`${primaryBtn} mt-6`}>
+            <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
+            Back to Speaking Rooms
+          </Link>
+        </div>
       </div>
     );
   }
 
+  // One topic for the whole page: the room's own topic when it has one,
+  // otherwise today's topic. Header and cards can never disagree.
+  const roomTopicData = savedRoom
+    ? (findTopicByTitle(savedRoom.topic) ?? todayTopic)
+    : todayTopic;
   const level = savedRoom?.level ?? LEVEL_BY_SLUG[slug];
-  const roomTopic = savedRoom?.topic ?? topic.title;
+  const roomTopic = roomTopicData.title;
+  const roomName = savedRoom?.name ?? prettifySlug(slug);
   const pageUrl =
     typeof window === "undefined"
       ? `/speaking-rooms/${slug}`
@@ -98,129 +144,258 @@ export default function SpeakingRoomPage({
   async function handleCopy() {
     const ok = await copyText(pageUrl);
     if (ok) {
+      setCopyError("");
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimeout.current !== null) window.clearTimeout(copyTimeout.current);
+      copyTimeout.current = window.setTimeout(() => setCopied(false), 2000);
+    } else {
+      setCopyError("Copy did not work — long-press the link to copy it");
     }
   }
 
-  return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link
-        href="/speaking-rooms"
-        className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Speaking Rooms
-      </Link>
+  function joinCall() {
+    setLoadError(false);
+    setIsLoading(true);
+    setJoined(true);
+  }
 
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-            {prettifySlug(slug)}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            {level ? `${level} room · ` : ""}
-            Today&apos;s topic ({weekdayName}):{" "}
-            <strong className="text-slate-900 dark:text-white">
-              {roomTopic}
-            </strong>
-            {savedRoom
-              ? ` · ${savedRoom.kind} room`
-              : ""}
-          </p>
+  function retryCall() {
+    setLoadError(false);
+    setIsLoading(true);
+    setIframeKey((key) => key + 1);
+  }
+
+  return (
+    <div className="bg-paper font-body text-ink dark:bg-paperDark dark:text-inkDark">
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6">
+        <Link
+          href="/speaking-rooms"
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 dark:text-accent-light"
+        >
+          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
+          Back to Speaking Rooms
+        </Link>
+
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-[32px] font-extrabold leading-[38px] tracking-[-0.5px]">
+              {roomName}
+            </h1>
+            <p className="mt-1 text-sm leading-5 text-muted dark:text-mutedDark">
+              {level ? `${level} room · ` : ""}
+              Today&apos;s topic ({weekdayName}):{" "}
+              <strong className="text-ink dark:text-inkDark">{roomTopic}</strong>
+              {savedRoom ? ` · ${savedRoom.kind} room` : ""}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={handleCopy} className={secondaryBtn}>
+              {copied ? (
+                <Check className="h-[18px] w-[18px]" aria-hidden />
+              ) : (
+                <Copy className="h-[18px] w-[18px]" aria-hidden />
+              )}
+              {copied ? "Copied!" : "Copy room link"}
+            </button>
+            {confirmLeave ? (
+              <span className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface p-2 dark:border-lineDark dark:bg-surfaceDark">
+                <span className="text-sm font-semibold">Leave the call?</span>
+                <Link href="/speaking-rooms" className={primaryBtn}>
+                  <LogOut className="h-[18px] w-[18px]" aria-hidden />
+                  Leave room
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setConfirmLeave(false)}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-[10px] px-3 py-2 font-semibold text-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-accent-light"
+                >
+                  Stay
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmLeave(true)}
+                className={primaryBtn}
+              >
+                <LogOut className="h-[18px] w-[18px]" aria-hidden />
+                Leave room
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied!" : "Copy room link"}
-          </button>
-          <Link
-            href="/speaking-rooms"
-            className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            <LogOut className="h-4 w-4" />
-            Leave room
-          </Link>
+        {copyError && (
+          <p className="mt-2 flex items-start gap-1.5 text-sm text-errText dark:text-errTextDark" role="alert">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {copyError}
+          </p>
+        )}
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+          {/* Call column */}
+          <div className="min-w-0">
+            <div className="relative h-[70dvh] min-h-[480px] w-full overflow-hidden rounded-2xl border border-line bg-sand shadow-[0_4px_16px_rgba(28,25,23,0.08)] dark:border-lineDark dark:bg-sandDark lg:aspect-[16/10] lg:h-auto">
+              {!profileLoaded ? (
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center" aria-live="polite">
+                  <Loader2 className="h-8 w-8 animate-spin text-accent dark:text-accent-light" aria-hidden />
+                  <p className="text-base leading-6">Loading room…</p>
+                </div>
+              ) : !joined ? (
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                  <Video className="h-10 w-10 text-accent dark:text-accent-light" aria-hidden />
+                  <h2 className="font-display text-2xl font-bold leading-[30px]">
+                    {roomName}
+                  </h2>
+                  <p className="max-w-[65ch] text-base leading-6 text-muted dark:text-mutedDark">
+                    Today&apos;s topic: <strong className="text-ink dark:text-inkDark">{roomTopic}</strong>
+                  </p>
+                  <p className="max-w-[65ch] text-base leading-6">
+                    Your camera and microphone will turn on — click Allow when
+                    your browser asks.
+                  </p>
+                  <p className="max-w-[65ch] text-sm leading-5 text-muted dark:text-mutedDark">
+                    Tip: test your microphone first in your browser settings if
+                    you are not sure it works.
+                  </p>
+                  <button type="button" onClick={joinCall} className={`${primaryBtn} mt-2 min-h-[48px]`}>
+                    Click to join
+                  </button>
+                </div>
+              ) : loadError ? (
+                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center" role="alert">
+                  <VideoOff className="h-10 w-10 text-errText dark:text-errTextDark" aria-hidden />
+                  <h2 className="font-display text-2xl font-bold leading-[30px]">
+                    The call did not load.
+                  </h2>
+                  <p className="max-w-[65ch] text-base leading-6 text-muted dark:text-mutedDark">
+                    Check your internet and try again.
+                  </p>
+                  <div className="mt-2 flex flex-wrap justify-center gap-2">
+                    <button type="button" onClick={retryCall} className={`${primaryBtn} min-h-[48px]`}>
+                      Try again
+                    </button>
+                    <Link href="/speaking-rooms" className={secondaryBtn}>
+                      Back to Speaking Rooms
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <iframe
+                    key={iframeKey}
+                    src={jitsiUrl(slug, displayName)}
+                    title={`Speaking room: ${roomName}`}
+                    allow="camera; microphone; fullscreen; display-capture"
+                    allowFullScreen
+                    onLoad={() => setIsLoading(false)}
+                    onError={() => {
+                      setIsLoading(false);
+                      setLoadError(true);
+                    }}
+                    className="h-full w-full border-0"
+                  />
+                  {isLoading && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-sand p-6 text-center dark:bg-sandDark" aria-live="polite">
+                      <Loader2 className="h-8 w-8 animate-spin text-accent dark:text-accent-light" aria-hidden />
+                      <p className="text-base font-semibold leading-6">
+                        The call is loading…
+                      </p>
+                      <p className="text-sm leading-5 text-muted dark:text-mutedDark">
+                        If it takes a long time, check your internet.
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {joined && !loadError && (
+              <p className="mt-3">
+                <a
+                  href={jitsiUrl(slug, displayName)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 dark:text-accent-light"
+                >
+                  Open in a new tab
+                </a>
+              </p>
+            )}
+
+            <p className="mt-4 flex items-start gap-2 text-sm leading-5 text-muted dark:text-mutedDark">
+              <Hand className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent dark:text-accent-light" aria-hidden />
+              Raise hand: use the hand button inside the call.
+            </p>
+            <p className="mt-2 flex items-start gap-2 text-sm leading-5 text-muted dark:text-mutedDark">
+              <ShieldAlert className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent dark:text-accent-light" aria-hidden />
+              The first person in the room is the host and can mute others with
+              the controls inside the call.
+            </p>
+          </div>
+
+          {/* Topic cards side panel */}
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="font-display text-xl font-bold leading-6">
+              What to talk about
+            </h2>
+            <p className="mt-1 text-sm leading-5 text-muted dark:text-mutedDark">
+              Take turns: one person asks, the other person answers.
+            </p>
+
+            <div className="mt-4 space-y-4">
+              <article className="rounded-xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+                <h3 className="font-display text-xl font-bold leading-6">
+                  Part 1 — Short questions
+                </h3>
+                <ol className="mt-3 space-y-2 text-base leading-6 text-muted dark:text-mutedDark">
+                  {roomTopicData.part1.map((question, index) => (
+                    <li key={question}>
+                      <span className="font-semibold text-accent dark:text-accent-light">
+                        {index + 1}.
+                      </span>{" "}
+                      {question}
+                    </li>
+                  ))}
+                </ol>
+              </article>
+
+              <article className="rounded-xl border border-line border-l-2 border-l-accent bg-accent-tint p-5 dark:border-lineDark dark:border-l-accent-light dark:bg-accent-tintDark">
+                <span className="inline-flex items-center rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-white dark:bg-accent-light dark:text-[#042F2E]">
+                  Main card
+                </span>
+                <h3 className="mt-3 font-display text-xl font-bold leading-6">
+                  Part 2 — Talk for up to 2 minutes
+                </h3>
+                <p className="mt-3 text-base leading-6">{roomTopicData.part2Card}</p>
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-6 text-muted dark:text-mutedDark">
+                  {roomTopicData.part2Prompts.map((prompt) => (
+                    <li key={prompt}>{prompt}</li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-base font-bold leading-6">
+                  1 minute to prepare, talk for up to 2 minutes.
+                </p>
+              </article>
+
+              <article className="rounded-xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+                <h3 className="font-display text-xl font-bold leading-6">
+                  Part 3 — Discussion
+                </h3>
+                <ol className="mt-3 space-y-2 text-base leading-6 text-muted dark:text-mutedDark">
+                  {roomTopicData.part3.map((question, index) => (
+                    <li key={question}>
+                      <span className="font-semibold text-accent dark:text-accent-light">
+                        {index + 1}.
+                      </span>{" "}
+                      {question}
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            </div>
+          </aside>
         </div>
       </div>
-
-      {/* Free Jitsi Meet call — no account, no key, no sign-in. */}
-      <iframe
-        src={jitsiUrl(slug, displayName)}
-        title={`Speaking room: ${prettifySlug(slug)}`}
-        allow="camera; microphone; fullscreen; display-capture"
-        allowFullScreen
-        className="mt-6 h-[70vh] w-full rounded-lg border border-slate-200 dark:border-slate-700"
-      />
-
-      <p className="mt-3 flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-        <Hand className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-        Raise hand: use the hand button inside the call.
-      </p>
-      <p className="mt-1 flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-        The first person in the room is the host in Jitsi and can mute others
-        with Jitsi&apos;s own controls.
-      </p>
-
-      {/* IELTS speaking topic cards for this room — original practice topics. */}
-      <section aria-label="Speaking topics for this room" className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-          Speaking topics — {topic.title}
-        </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Use these questions in the call. Take turns: one person asks, the
-          other person answers.
-        </p>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {/* Part 1 */}
-          <article className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
-            <h3 className="font-bold text-slate-900 dark:text-white">
-              Part 1 — Short questions
-            </h3>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600 dark:text-slate-300">
-              {topic.part1.map((question) => (
-                <li key={question}>{question}</li>
-              ))}
-            </ol>
-          </article>
-
-          {/* Part 2 */}
-          <article className="rounded-lg border border-brand-100 bg-brand-50 p-4 dark:border-brand-700 dark:bg-slate-900">
-            <h3 className="font-bold text-slate-900 dark:text-white">
-              Part 2 — Talk for up to 2 minutes
-            </h3>
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
-              {topic.part2Card}
-            </p>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
-              {topic.part2Prompts.map((prompt) => (
-                <li key={prompt}>{prompt}</li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">
-              1 minute to prepare, talk for up to 2 minutes.
-            </p>
-          </article>
-
-          {/* Part 3 */}
-          <article className="rounded-lg border border-slate-200 p-4 dark:border-slate-700">
-            <h3 className="font-bold text-slate-900 dark:text-white">
-              Part 3 — Discussion
-            </h3>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-600 dark:text-slate-300">
-              {topic.part3.map((question) => (
-                <li key={question}>{question}</li>
-              ))}
-            </ol>
-          </article>
-        </div>
-      </section>
     </div>
   );
 }

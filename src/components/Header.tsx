@@ -62,7 +62,7 @@ export default function Header() {
             aria-pressed={largeText}
             aria-label="Toggle large text"
             title="Large text (accessibility)"
-            className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-slate-200 p-3 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <Type className="h-4 w-4" />
           </button>
@@ -71,7 +71,7 @@ export default function Header() {
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label="Toggle dark mode"
             title="Toggle dark / light mode"
-            className="rounded-md border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-slate-200 p-3 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             {mounted && theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -85,7 +85,7 @@ export default function Header() {
           <Link
             key={link.href}
             href={link.href}
-            className="whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300"
+            className="flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300"
           >
             {link.label}
           </Link>
