@@ -282,19 +282,22 @@ export function uniqueSlug(base: string, existing: string[]): string {
   return `${base}-${Date.now().toString(36)}`.slice(0, 60);
 }
 
-/** Full Jitsi room name for a slug, e.g. "ieltspro-beginner". */
-export function jitsiRoomName(slug: string): string {
+/** Full MiroTalk room name for a slug, e.g. "ieltspro-beginner". */
+export function mirotalkRoomName(slug: string): string {
   return `ieltspro-${slug}`;
 }
 
-/** Jitsi meeting URL for a slug, with an optional display name. */
-export function jitsiUrl(slug: string, displayName?: string): string {
-  const base = `https://meet.jit.si/${jitsiRoomName(slug)}`;
-  // Pass the name as-is (plain space, quotes only): encoding it with
-  // encodeURIComponent can show literally as %20 in the call.
+/**
+ * MiroTalk meeting URL for a slug, with an optional display name.
+ * MiroTalk takes the room and the name as query params, and the name
+ * must be URL-encoded (unlike the old Jitsi link, which took it raw
+ * in a hash fragment).
+ */
+export function mirotalkUrl(slug: string, displayName?: string): string {
+  const base = `https://sfu.mirotalk.com/join/?room=${mirotalkRoomName(slug)}`;
   const name = (displayName ?? "").trim().replace(/["\r\n]/g, "");
   if (!name) return base;
-  return `${base}#userInfo.displayName="${name}"`;
+  return `${base}&name=${encodeURIComponent(name)}`;
 }
 
 /** Turn a slug like "my-english-room" into a readable title. */

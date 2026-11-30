@@ -9,7 +9,6 @@ import {
   Check,
   Copy,
   Flame,
-  Hand,
   Link2,
   Mic,
   ShieldAlert,
@@ -818,8 +817,8 @@ export default function SpeakingRoomsPage() {
               Do not share your full name, phone number, address, or passwords.
             </li>
             <li>
-              You can mute people or remove people with the controls inside
-              the call.
+              If anyone bothers you, just leave the room — you can join again
+              any time.
             </li>
             <li>You can leave any time. Just close the room.</li>
           </ul>
@@ -837,11 +836,6 @@ export default function SpeakingRoomsPage() {
           </p>
         </section>
 
-        {/* 9. Hand-raise note */}
-        <p className="mt-8 flex items-center gap-2 text-sm leading-5 text-muted dark:text-mutedDark">
-          <Hand className="h-[18px] w-[18px] shrink-0 text-accent dark:text-accent-light" aria-hidden />
-          Raise hand: use the hand button inside the call.
-        </p>
       </div>
     </div>
   );

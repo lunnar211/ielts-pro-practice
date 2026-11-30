@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   Check,
   Copy,
-  Hand,
   Loader2,
   LogOut,
   ShieldAlert,
@@ -21,7 +20,7 @@ import {
   getWeekdayName,
   isValidMyRoom,
   isValidSlug,
-  jitsiUrl,
+  mirotalkUrl,
   prettifySlug,
   type MyRoom,
 } from "../topics";
@@ -274,6 +273,14 @@ export default function SpeakingRoomPage({
                     <button type="button" onClick={retryCall} className={`${primaryBtn} min-h-[48px]`}>
                       Try again
                     </button>
+                    <a
+                      href={mirotalkUrl(slug, displayName)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={secondaryBtn}
+                    >
+                      Open in a new tab
+                    </a>
                     <Link href="/speaking-rooms" className={secondaryBtn}>
                       Back to Speaking Rooms
                     </Link>
@@ -283,9 +290,9 @@ export default function SpeakingRoomPage({
                 <>
                   <iframe
                     key={iframeKey}
-                    src={jitsiUrl(slug, displayName)}
+                    src={mirotalkUrl(slug, displayName)}
                     title={`Speaking room: ${roomName}`}
-                    allow="camera; microphone; fullscreen; display-capture"
+                    allow="camera; microphone; speaker-selection; display-capture; fullscreen; clipboard-read; clipboard-write; web-share; autoplay; picture-in-picture; screen-wake-lock"
                     allowFullScreen
                     onLoad={() => setIsLoading(false)}
                     onError={() => {
@@ -312,7 +319,7 @@ export default function SpeakingRoomPage({
             {joined && !loadError && (
               <p className="mt-3">
                 <a
-                  href={jitsiUrl(slug, displayName)}
+                  href={mirotalkUrl(slug, displayName)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 dark:text-accent-light"
@@ -323,13 +330,8 @@ export default function SpeakingRoomPage({
             )}
 
             <p className="mt-4 flex items-start gap-2 text-sm leading-5 text-muted dark:text-mutedDark">
-              <Hand className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent dark:text-accent-light" aria-hidden />
-              Raise hand: use the hand button inside the call.
-            </p>
-            <p className="mt-2 flex items-start gap-2 text-sm leading-5 text-muted dark:text-mutedDark">
               <ShieldAlert className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent dark:text-accent-light" aria-hidden />
-              The first person in the room is the host and can mute others with
-              the controls inside the call.
+              The first person in the room becomes the presenter.
             </p>
           </div>
 
