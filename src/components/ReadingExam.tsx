@@ -33,7 +33,7 @@ function renderHighlighted(
     phrases.some((h) => h.toLowerCase() === part.toLowerCase()) ? (
       <mark
         key={index}
-        className="rounded-sm bg-yellow-200 px-0.5 text-slate-900 dark:bg-yellow-500/70 dark:text-yellow-50"
+        className="rounded-sm bg-yellow-200 px-0.5 text-ink dark:bg-yellow-500/70 dark:text-yellow-50"
       >
         {part}
       </mark>
@@ -190,22 +190,22 @@ export default function ReadingExam({
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-bold">Reading results</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-muted dark:text-mutedDark">
           {test.title} ·{" "}
           {test.track === "academic" ? "Academic" : "General Training"}
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">
               Raw score
             </p>
             <p className="mt-1 text-3xl font-bold">
               {result.raw} / {totalQuestions}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">
               Band score
             </p>
             <p className="mt-1 text-3xl font-bold">
@@ -215,7 +215,7 @@ export default function ReadingExam({
         </div>
 
         {saveStatus && (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">
             {saveStatus}
           </p>
         )}
@@ -234,7 +234,7 @@ export default function ReadingExam({
                   return (
                     <li
                       key={question.id}
-                      className={`rounded-lg border p-4 ${
+                      className={`rounded-2xl border p-4 ${
                         review.correct
                           ? "border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-950/40"
                           : "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40"
@@ -252,7 +252,7 @@ export default function ReadingExam({
                         </span>{" "}
                         — {questionLabel(question, index)} · {question.id}
                       </p>
-                      <p className="mt-2 text-slate-700 dark:text-slate-200">
+                      <p className="mt-2 text-ink dark:text-inkDark">
                         {question.prompt}
                       </p>
                       <dl className="mt-3 space-y-1 text-sm">
@@ -269,7 +269,7 @@ export default function ReadingExam({
                           <dd>{review.correctAnswer}</dd>
                         </div>
                       </dl>
-                      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                      <p className="mt-3 text-sm text-muted dark:text-mutedDark">
                         <span className="font-semibold">Evidence: </span>
                         “{review.evidence}”
                       </p>
@@ -290,16 +290,16 @@ export default function ReadingExam({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{test.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Reading · {test.track === "academic" ? "Academic" : "General Training"} ·{" "}
             {totalQuestions} questions · 60 minutes
           </p>
         </div>
         <div
-          className={`rounded-lg border px-4 py-2 text-center ${
+          className={`rounded-2xl border px-4 py-2 text-center ${
             timeIsLow
               ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
-              : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+              : "border-line bg-surface dark:border-lineDark dark:bg-surfaceDark"
           }`}
           role="timer"
           aria-live="polite"
@@ -312,7 +312,7 @@ export default function ReadingExam({
         </div>
       </header>
 
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-3 text-sm text-muted dark:text-mutedDark">
         Answered {answeredCount} of {totalQuestions}. The test submits
         automatically when the timer reaches 0:00 — there is no pause.
       </p>
@@ -323,7 +323,7 @@ export default function ReadingExam({
           {test.reading.passages.map((passage, passageIndex) => (
             <article
               key={passage.id}
-              className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
             >
               <h2 className="text-lg font-semibold">
                 Passage {passageIndex + 1}: {passage.title}
@@ -333,7 +333,7 @@ export default function ReadingExam({
                 <button
                   type="button"
                   onClick={() => highlightSelection(passage.id)}
-                  className="rounded-md bg-yellow-400 px-3 py-1.5 text-sm font-semibold text-slate-900 hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
+                  className="rounded-[10px] bg-yellow-400 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-yellow-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
                 >
                   Highlight selection
                 </button>
@@ -341,17 +341,17 @@ export default function ReadingExam({
                   <button
                     type="button"
                     onClick={() => clearHighlights(passage.id)}
-                    className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+                    className="rounded-[10px] border border-line px-3 py-1.5 text-sm font-medium hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
                   >
                     Clear highlights
                   </button>
                 )}
               </div>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-muted dark:text-mutedDark">
                 Select text in the passage, then click “Highlight selection”.
               </p>
 
-              <div className="mt-3 space-y-4 leading-relaxed text-slate-800 dark:text-slate-100">
+              <div className="mt-3 space-y-4 leading-relaxed text-ink dark:text-inkDark">
                 {passage.text.split("\n\n").map((paragraph, index) => (
                   <p key={index}>
                     {renderHighlighted(paragraph, highlights[passage.id] ?? [])}
@@ -377,7 +377,7 @@ export default function ReadingExam({
                   }
                   rows={3}
                   placeholder="Write your own notes for this passage…"
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+                  className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
                 />
               </div>
             </article>
@@ -390,7 +390,7 @@ export default function ReadingExam({
             <section
               key={passage.id}
               aria-label={`Questions for ${passage.title}`}
-              className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
             >
               <h2 className="text-lg font-semibold">
                 Questions — Passage {passageIndex + 1}: {passage.title}
@@ -421,7 +421,7 @@ export default function ReadingExam({
                                   onChange={() =>
                                     setAnswer(question.id, option)
                                   }
-                                  className="h-4 w-4 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                  className="h-4 w-4 accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                                 />
                                 {option}
                               </label>
@@ -444,7 +444,7 @@ export default function ReadingExam({
                                   onChange={() =>
                                     setAnswer(question.id, option)
                                   }
-                                  className="h-4 w-4 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                  className="h-4 w-4 accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                                 />
                                 {option}
                               </label>
@@ -464,7 +464,7 @@ export default function ReadingExam({
                               onChange={(event) =>
                                 setAnswer(question.id, event.target.value)
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+                              className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
                             >
                               <option value="">Select an answer…</option>
                               {(question.options ?? []).map((option) => (
@@ -491,7 +491,7 @@ export default function ReadingExam({
                                   onChange={() =>
                                     setAnswer(question.id, option)
                                   }
-                                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                  className="mt-0.5 h-4 w-4 shrink-0 accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                                 />
                                 <span>{option}</span>
                               </label>
@@ -513,7 +513,7 @@ export default function ReadingExam({
                               }
                               autoComplete="off"
                               placeholder="Type your answer…"
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+                              className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
                             />
                           </label>
                         )}
@@ -525,8 +525,8 @@ export default function ReadingExam({
             </section>
           ))}
 
-          <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+          <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">
               You have answered {answeredCount} of {totalQuestions} questions.
               {totalQuestions - answeredCount > 0 &&
                 ` ${totalQuestions - answeredCount} still unanswered.`}
@@ -535,7 +535,7 @@ export default function ReadingExam({
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
-                className="mt-3 w-full rounded-md bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                className="mt-3 w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
               >
                 Submit answers
               </button>
@@ -548,14 +548,14 @@ export default function ReadingExam({
                   <button
                     type="button"
                     onClick={submit}
-                    className="flex-1 rounded-md bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                    className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                   >
                     Yes, submit
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirming(false)}
-                    className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+                    className="flex-1 rounded-[10px] border border-line px-4 py-2.5 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
                   >
                     Keep working
                   </button>

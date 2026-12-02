@@ -34,10 +34,6 @@ const LEVEL_BY_SLUG: Record<string, string> = {
   advanced: "Advanced",
 };
 
-const primaryBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-accent px-5 py-3 text-base font-semibold text-white transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 active:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-light dark:text-[#042F2E] dark:hover:bg-accent-lightHover";
-const secondaryBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-line bg-transparent px-4 py-3 text-base font-semibold text-accent transition-colors duration-200 hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-lineDark dark:text-accent-light dark:hover:bg-accent-tintDark";
 
 export default function SpeakingRoomPage({
   params,
@@ -118,7 +114,7 @@ export default function SpeakingRoomPage({
             This room name is not correct. Room names can only use English
             letters (a–z), numbers, and dashes.
           </p>
-          <Link href="/speaking-rooms" className={`${primaryBtn} mt-6`}>
+          <Link href="/speaking-rooms" className={`btn-primary mt-6`}>
             <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
             Back to Speaking Rooms
           </Link>
@@ -188,7 +184,7 @@ export default function SpeakingRoomPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={handleCopy} className={secondaryBtn}>
+            <button type="button" onClick={handleCopy} className="btn-secondary">
               {copied ? (
                 <Check className="h-[18px] w-[18px]" aria-hidden />
               ) : (
@@ -199,7 +195,7 @@ export default function SpeakingRoomPage({
             {confirmLeave ? (
               <span className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface p-2 dark:border-lineDark dark:bg-surfaceDark">
                 <span className="text-sm font-semibold">Leave the call?</span>
-                <Link href="/speaking-rooms" className={primaryBtn}>
+                <Link href="/speaking-rooms" className="btn-primary">
                   <LogOut className="h-[18px] w-[18px]" aria-hidden />
                   Leave room
                 </Link>
@@ -215,7 +211,7 @@ export default function SpeakingRoomPage({
               <button
                 type="button"
                 onClick={() => setConfirmLeave(true)}
-                className={primaryBtn}
+                className="btn-primary"
               >
                 <LogOut className="h-[18px] w-[18px]" aria-hidden />
                 Leave room
@@ -256,7 +252,7 @@ export default function SpeakingRoomPage({
                     Tip: test your microphone first in your browser settings if
                     you are not sure it works.
                   </p>
-                  <button type="button" onClick={joinCall} className={`${primaryBtn} mt-2 min-h-[48px]`}>
+                  <button type="button" onClick={joinCall} className={`btn-primary mt-2 min-h-[48px]`}>
                     Click to join
                   </button>
                 </div>
@@ -270,18 +266,18 @@ export default function SpeakingRoomPage({
                     Check your internet and try again.
                   </p>
                   <div className="mt-2 flex flex-wrap justify-center gap-2">
-                    <button type="button" onClick={retryCall} className={`${primaryBtn} min-h-[48px]`}>
+                    <button type="button" onClick={retryCall} className={`btn-primary min-h-[48px]`}>
                       Try again
                     </button>
                     <a
                       href={mirotalkUrl(slug, displayName)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={secondaryBtn}
+                      className="btn-secondary"
                     >
                       Open in a new tab
                     </a>
-                    <Link href="/speaking-rooms" className={secondaryBtn}>
+                    <Link href="/speaking-rooms" className="btn-secondary">
                       Back to Speaking Rooms
                     </Link>
                   </div>

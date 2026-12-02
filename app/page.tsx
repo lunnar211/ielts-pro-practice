@@ -13,27 +13,35 @@ import {
 const MODULES = [
   {
     icon: Headphones,
+    href: "/practice/listening",
     title: "Listening",
     description:
       "Four sections, 40 questions, real exam timing. Audio, transcripts and instant band conversion.",
+    tile: "bg-accent-tint text-accent dark:bg-accent-tintDark dark:text-accent-light",
   },
   {
     icon: BookOpen,
+    href: "/practice/reading",
     title: "Reading",
     description:
       "Academic and General Training passages with True / False / Not Given, matching and completion questions.",
+    tile: "bg-terra-tint text-terra dark:bg-terra-tintDark dark:text-terra-light",
   },
   {
     icon: PenLine,
+    href: "/practice/writing",
     title: "Writing",
     description:
       "Task 1 charts, maps and letters plus Task 2 essays — marked by AI against the four official criteria.",
+    tile: "bg-warnBg text-warnText dark:bg-warnBgDark dark:text-warnTextDark",
   },
   {
     icon: Mic,
+    href: "/practice/speaking",
     title: "Speaking",
     description:
       "Parts 1, 2 and 3 with a recorder, transcript and AI feedback on fluency, vocabulary and grammar.",
+    tile: "bg-okBg text-okText dark:bg-okBgDark dark:text-okTextDark",
   },
 ];
 
@@ -58,71 +66,81 @@ const FEATURES = [
 export default function HomePage() {
   return (
     <div>
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">
-          Free IELTS practice — Academic &amp; General Training
-        </p>
-        <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
-          Practise like the real exam. Know your band before test day.
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-300">
-          Full mock tests for all four modules, instant band scores, AI marking
-          for Writing and Speaking, and a dashboard that shows exactly what to
-          improve next.
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href="/practice"
-            className="inline-flex items-center gap-2 rounded-md bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700"
-          >
-            Take a free sample test <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/practice"
-            className="rounded-md border border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            Browse all practice tests
-          </Link>
+      {/* Hero — warm paper with a dotted texture, no gradient */}
+      <section className="dot-grid">
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
+          <p className="eyebrow">
+            Free IELTS practice — Academic &amp; General Training
+          </p>
+          <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.1] tracking-[-0.5px] text-ink sm:text-6xl dark:text-inkDark">
+            Practise like the real exam. Know{" "}
+            <span className="text-accent dark:text-accent-light">your band</span>{" "}
+            before test day.
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-7 text-muted dark:text-mutedDark">
+            Full mock tests for all four modules, instant band scores, AI marking
+            for Writing and Speaking, and a dashboard that shows exactly what to
+            improve next.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href="/practice" className="btn-primary min-h-[52px] px-7 text-base">
+              Take a free sample test <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/practice" className="btn-secondary min-h-[52px] px-7 text-base">
+              Browse all practice tests
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">
+            No card required. Your first full test is free.
+          </p>
         </div>
-        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-          No card required. Your first full test is free.
-        </p>
       </section>
 
       {/* Modules */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
-        <h2 className="text-center text-2xl font-bold sm:text-3xl">
+        <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
           All four modules, one place
         </h2>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {MODULES.map((mod) => (
             <article
               key={mod.title}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900"
+              className="card flex flex-col transition-shadow duration-200 hover:shadow-[0_4px_16px_rgba(28,25,23,0.08)]"
             >
-              <mod.icon className="h-8 w-8 text-brand-600" />
-              <h3 className="mt-4 text-lg font-semibold">{mod.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <span
+                className={`flex h-12 w-12 items-center justify-center rounded-xl ${mod.tile}`}
+              >
+                <mod.icon className="h-6 w-6" aria-hidden />
+              </span>
+              <h3 className="mt-4 text-lg font-extrabold">{mod.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted dark:text-mutedDark">
                 {mod.description}
               </p>
+              <Link
+                href={mod.href}
+                className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-accent-light"
+              >
+                Practise {mod.title} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </article>
           ))}
         </div>
       </section>
 
-      {/* Features */}
-      <section className="border-y border-slate-200 bg-slate-50 py-16 dark:border-slate-800 dark:bg-slate-900">
+      {/* Features — sand band */}
+      <section className="border-y border-line bg-sand py-16 dark:border-lineDark dark:bg-sandDark">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-center text-2xl font-bold sm:text-3xl">
+          <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
             Why practise here?
           </h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {FEATURES.map((f) => (
-              <article key={f.title} className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-950">
-                <f.icon className="h-8 w-8 text-brand-600" />
-                <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <article key={f.title} className="card">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-tint text-accent dark:bg-accent-tintDark dark:text-accent-light">
+                  <f.icon className="h-6 w-6" aria-hidden />
+                </span>
+                <h3 className="mt-4 text-lg font-extrabold">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
                   {f.description}
                 </p>
               </article>
@@ -133,53 +151,50 @@ export default function HomePage() {
 
       {/* Sample test CTA */}
       <section className="mx-auto max-w-6xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-bold sm:text-3xl">Try a sample test now</h2>
-        <p className="mx-auto mt-3 max-w-xl text-slate-600 dark:text-slate-300">
+        <h2 className="text-2xl font-extrabold sm:text-3xl">Try a sample test now</h2>
+        <p className="mx-auto mt-3 max-w-xl text-muted dark:text-mutedDark">
           Ten minutes, a taste of each module, and an estimated band — no
           account needed to start.
         </p>
-        <Link
-          href="/practice"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700"
-        >
+        <Link href="/practice" className="btn-primary mt-6 min-h-[52px] px-7 text-base">
           Start the sample test <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
 
       {/* Understand your score */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
-        <h2 className="text-center text-2xl font-bold sm:text-3xl">
+        <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
           Understand your score
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-slate-600 dark:text-slate-300">
+        <p className="mx-auto mt-3 max-w-xl text-center text-muted dark:text-mutedDark">
           Know how IELTS turns your answers into a band — and what each band
           means — before test day.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          <article className="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-lg font-semibold">Score Calculator</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="card-sand">
+            <h3 className="text-lg font-extrabold">Score Calculator</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               Turn your practice marks into bands with the official conversion
               tables, see what you need for your target band, and learn how
               the overall band is rounded.
             </p>
             <Link
               href="/calculator"
-              className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-600 hover:text-brand-700"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-accent-light"
             >
               Open the calculator <ArrowRight className="h-4 w-4" />
             </Link>
           </article>
-          <article className="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h3 className="text-lg font-semibold">Band Descriptors Guide</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="card-sand">
+            <h3 className="text-lg font-extrabold">Band Descriptors Guide</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               The four marking criteria for Writing and Speaking, explained in
               plain words for Bands 5 to 9 — plus a Band 7 sample essay with
               examiner-style comments.
             </p>
             <Link
               href="/band-descriptors"
-              className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-600 hover:text-brand-700"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-accent-light"
             >
               Read the guide <ArrowRight className="h-4 w-4" />
             </Link>
@@ -187,20 +202,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Free practice CTA */}
+      {/* Free practice CTA — deep classroom green band */}
       <section className="mx-auto max-w-6xl px-4 pb-20">
-        <div className="rounded-2xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">
+        <div className="rounded-3xl bg-chalk px-6 py-12 text-center sm:px-12">
+          <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
             Ready to reach your target band?
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-brand-100">
+          <p className="mx-auto mt-3 max-w-xl leading-7 text-chalkMuted">
             Everything here is free — practise all four modules, get instant
             band scores and AI marking on every Writing and Speaking task. No
             account needed.
           </p>
           <Link
             href="/practice"
-            className="mt-6 inline-block rounded-md bg-white px-6 py-3 font-semibold text-brand-700 hover:bg-brand-50"
+            className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-[10px] bg-white px-7 py-3 text-base font-semibold text-chalk hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-light"
           >
             Start practising free
           </Link>

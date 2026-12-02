@@ -384,7 +384,7 @@ export default function SpeakingExam({
             type="button"
             onClick={() => void startRecording(key)}
             disabled={transcribing || recordingKey !== null}
-            className="rounded-md bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            className="rounded-[10px] bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
           >
             ● Record answer
           </button>
@@ -392,7 +392,7 @@ export default function SpeakingExam({
           <button
             type="button"
             onClick={stopRecording}
-            className="rounded-md bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800"
+            className="rounded-[10px] bg-ink px-4 py-2 font-semibold text-white hover:bg-stone-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             ■ Stop ({formatTime(recordingSeconds)})
           </button>
@@ -403,7 +403,7 @@ export default function SpeakingExam({
           </span>
         )}
         {isRecording && key === "part2" && (
-          <span className="text-sm text-slate-500 dark:text-slate-400">
+          <span className="text-sm text-muted dark:text-mutedDark">
             Max 2:00 — recording stops automatically.
           </span>
         )}
@@ -413,7 +413,7 @@ export default function SpeakingExam({
 
   const transcriptBox = (key: string) =>
     transcripts[key] ? (
-      <div className="mt-3 rounded-md bg-slate-100 p-3 text-sm leading-relaxed dark:bg-slate-800">
+      <div className="mt-3 rounded-[10px] bg-sand p-3 text-sm leading-relaxed dark:bg-sandDark">
         <p className="font-semibold">Transcript</p>
         <p className="mt-1 whitespace-pre-wrap">{transcripts[key]}</p>
       </div>
@@ -424,53 +424,53 @@ export default function SpeakingExam({
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-bold">Speaking results</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-muted dark:text-mutedDark">
           {test.title} · {test.track === "academic" ? "Academic" : "General Training"}
         </p>
 
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Overall band</p>
+          <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Overall band</p>
             <p className="mt-1 font-mono text-3xl font-bold">{report.overallBand.toFixed(1)}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Words per minute</p>
+          <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Words per minute</p>
             <p className="mt-1 font-mono text-3xl font-bold">{report.wordsPerMinute}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Filler words</p>
+          <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Filler words</p>
             <p className="mt-1 font-mono text-3xl font-bold">{report.fillerWordCount}</p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Long pauses</p>
+          <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Long pauses</p>
             <p className="mt-1 font-mono text-3xl font-bold">{report.longPauses}</p>
           </div>
         </div>
 
         {saveStatus && (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{saveStatus}</p>
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">{saveStatus}</p>
         )}
 
         <div className="mt-6 space-y-3">
           {report.criteria.map((criterion) => (
             <div
               key={criterion.name}
-              className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark"
             >
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-semibold">{criterion.name}</h3>
                 <span className="font-mono text-xl font-bold">{criterion.band.toFixed(1)}</span>
               </div>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm text-muted dark:text-mutedDark">
                 {criterion.justification}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mt-8 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
           <h3 className="font-semibold">Your full transcript</h3>
-          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+          <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink dark:text-inkDark">
             {combinedTranscript}
           </p>
         </div>
@@ -482,7 +482,7 @@ export default function SpeakingExam({
               {report.correctedSentences.map((entry, index) => (
                 <li
                   key={index}
-                  className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+                  className="rounded-[10px] border border-line bg-surface p-3 dark:border-lineDark dark:bg-surfaceDark"
                 >
                   <p>
                     <span className="text-red-700 line-through dark:text-red-300">
@@ -492,7 +492,7 @@ export default function SpeakingExam({
                   <p className="mt-1 font-medium text-green-700 dark:text-green-300">
                     {entry.corrected}
                   </p>
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  <p className="mt-1 text-muted dark:text-mutedDark">
                     {entry.explanation}
                   </p>
                 </li>
@@ -508,15 +508,15 @@ export default function SpeakingExam({
               {report.betterAnswerExamples.map((entry, index) => (
                 <li
                   key={index}
-                  className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+                  className="rounded-[10px] border border-line bg-surface p-3 dark:border-lineDark dark:bg-surfaceDark"
                 >
                   <p>
-                    <span className="text-slate-500">You said: </span>“{entry.original}”
+                    <span className="text-muted">You said: </span>“{entry.original}”
                   </p>
                   <p className="mt-1">
                     <span className="font-semibold">Better: </span>“{entry.better}”
                   </p>
-                  <p className="mt-1 text-slate-600 dark:text-slate-300">
+                  <p className="mt-1 text-muted dark:text-mutedDark">
                     {entry.explanation}
                   </p>
                 </li>
@@ -528,7 +528,7 @@ export default function SpeakingExam({
         {report.followUpQuestions.length > 0 && (
           <div className="mt-8">
             <h3 className="text-lg font-semibold">Examiner-style follow-up questions</h3>
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink dark:text-inkDark">
               {report.followUpQuestions.map((question, index) => (
                 <li key={index}>{question}</li>
               ))}
@@ -539,16 +539,16 @@ export default function SpeakingExam({
         {report.modelAnswer && (
           <div className="mt-8">
             <h3 className="text-lg font-semibold">Band 7+ sample answer</h3>
-            <p className="mt-2 whitespace-pre-wrap rounded-md border border-slate-200 bg-white p-4 text-sm leading-relaxed dark:border-slate-700 dark:bg-slate-900">
+            <p className="mt-2 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-4 text-sm leading-relaxed dark:border-lineDark dark:bg-surfaceDark">
               {report.modelAnswer}
             </p>
           </div>
         )}
 
-        <p className="mt-8 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="mt-8 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           {report.pronunciationNote}
         </p>
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">{DISCLAIMER}</p>
+        <p className="mt-3 text-sm text-muted dark:text-mutedDark">{DISCLAIMER}</p>
       </div>
     );
   }
@@ -564,13 +564,13 @@ export default function SpeakingExam({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{test.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Speaking · {test.track === "academic" ? "Academic" : "General Training"} ·
             11–14 minutes · Part 1, Part 2, Part 3
           </p>
         </div>
         <div
-          className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-center dark:border-slate-700 dark:bg-slate-900"
+          className="rounded-2xl border border-line bg-surface px-4 py-2 text-center dark:border-lineDark dark:bg-surfaceDark"
           role="timer"
           aria-live="polite"
           aria-label={`Guide time remaining: ${formatTime(guideSecondsLeft)}`}
@@ -580,7 +580,7 @@ export default function SpeakingExam({
         </div>
       </header>
 
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-3 text-sm text-muted dark:text-mutedDark">
         Answer out loud. Click “Record answer”, speak, then “Stop” — your
         answer is transcribed automatically. You can also upload an audio file
         (mp3/wav/m4a) instead of recording. The guide timer is a guide only;
@@ -588,14 +588,14 @@ export default function SpeakingExam({
       </p>
 
       {transcribing && (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-sm text-muted dark:text-mutedDark">
           Transcribing your answer…
         </p>
       )}
       {transcribeError && (
         <p
           role="alert"
-          className="mt-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+          className="mt-3 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
         >
           {transcribeError}
         </p>
@@ -605,7 +605,7 @@ export default function SpeakingExam({
       {stage === "part1" && (
         <section
           aria-label="Speaking Part 1"
-          className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
         >
           <h2 className="text-lg font-semibold">
             Part 1 — Interview · 4–5 minutes · Question {part1Index + 1} of{" "}
@@ -615,14 +615,14 @@ export default function SpeakingExam({
           <button
             type="button"
             onClick={() => void speakQuestion(part1Question)}
-            className="mt-3 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+            className="mt-3 rounded-[10px] border border-line px-4 py-2 text-sm font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
           >
             🔊 Ask me
           </button>
           {speakNote && (
             <p
               role="alert"
-              className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+              className="mt-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
             >
               {speakNote}
             </p>
@@ -638,7 +638,7 @@ export default function SpeakingExam({
               type="button"
               onClick={() => setPart1Index((i) => Math.min(i + 1, part1Questions.length - 1))}
               disabled={part1Index >= part1Questions.length - 1}
-              className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+              className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
             >
               Next question
             </button>
@@ -646,13 +646,13 @@ export default function SpeakingExam({
               type="button"
               onClick={() => setStage("part2")}
               disabled={!part1Done}
-              className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
             >
               Continue to Part 2 →
             </button>
           </div>
           {!part1Done && (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted dark:text-mutedDark">
               Answer at least one Part 1 question before continuing.
             </p>
           )}
@@ -663,12 +663,12 @@ export default function SpeakingExam({
       {stage === "part2" && (
         <section
           aria-label="Speaking Part 2"
-          className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
         >
           <h2 className="text-lg font-semibold">Part 2 — Long turn · cue card</h2>
-          <div className="mt-3 rounded-md bg-slate-100 p-4 dark:bg-slate-800">
+          <div className="mt-3 rounded-[10px] bg-sand p-4 dark:bg-sandDark">
             <p className="font-semibold">{test.speaking.part2.topic}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink dark:text-inkDark">
               {test.speaking.part2.prompts.map((prompt, index) => (
                 <li key={index}>{prompt}</li>
               ))}
@@ -677,14 +677,14 @@ export default function SpeakingExam({
 
           {!transcripts.part2 && (
             <div className="mt-4">
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <p className="text-sm text-muted dark:text-mutedDark">
                 You have 1 minute to prepare, then up to 2 minutes to speak.
               </p>
               {!prepRunning && prepSecondsLeft === PART2_PREP_SECONDS && (
                 <button
                   type="button"
                   onClick={() => setPrepRunning(true)}
-                  className="mt-3 rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  className="mt-3 rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                 >
                   Start 1-minute preparation
                 </button>
@@ -710,7 +710,7 @@ export default function SpeakingExam({
             <button
               type="button"
               onClick={() => setStage("part1")}
-              className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+              className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
             >
               ← Back to Part 1
             </button>
@@ -718,13 +718,13 @@ export default function SpeakingExam({
               type="button"
               onClick={() => setStage("part3")}
               disabled={!transcripts.part2}
-              className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
             >
               Continue to Part 3 →
             </button>
           </div>
           {!transcripts.part2 && (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted dark:text-mutedDark">
               Record or upload your Part 2 talk before continuing.
             </p>
           )}
@@ -735,7 +735,7 @@ export default function SpeakingExam({
       {stage === "part3" && (
         <section
           aria-label="Speaking Part 3"
-          className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
         >
           <h2 className="text-lg font-semibold">
             Part 3 — Discussion · Question {part3Index + 1} of {part3Questions.length}
@@ -744,14 +744,14 @@ export default function SpeakingExam({
           <button
             type="button"
             onClick={() => void speakQuestion(part3Question)}
-            className="mt-3 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+            className="mt-3 rounded-[10px] border border-line px-4 py-2 text-sm font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
           >
             🔊 Ask me
           </button>
           {speakNote && (
             <p
               role="alert"
-              className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+              className="mt-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
             >
               {speakNote}
             </p>
@@ -767,20 +767,20 @@ export default function SpeakingExam({
               type="button"
               onClick={() => setPart3Index((i) => Math.min(i + 1, part3Questions.length - 1))}
               disabled={part3Index >= part3Questions.length - 1}
-              className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+              className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
             >
               Next question
             </button>
             <button
               type="button"
               onClick={() => setStage("part2")}
-              className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+              className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
             >
               ← Back to Part 2
             </button>
           </div>
           {!part3Done && (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted dark:text-mutedDark">
               Answer at least one Part 3 question before getting your report.
             </p>
           )}
@@ -789,8 +789,8 @@ export default function SpeakingExam({
 
       {/* --------------------------- Submit for marking ------------------------ */}
       {stage !== "report" && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Answered parts so far: {Object.keys(transcripts).length} ·{" "}
             {totalWords} words spoken
             {totalSeconds > 0 ? ` · about ${wordsPerMinute} words per minute` : ""} ·{" "}
@@ -800,12 +800,12 @@ export default function SpeakingExam({
             type="button"
             onClick={() => void submitForMarking()}
             disabled={marking || combinedTranscript.trim().length < 20}
-            className="mt-3 w-full rounded-md bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="mt-3 w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
           >
             {marking ? "Marking… please wait" : "Get my Speaking report"}
           </button>
           {combinedTranscript.trim().length < 20 && (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-muted dark:text-mutedDark">
               Record or upload at least one answer first.
             </p>
           )}
@@ -813,7 +813,7 @@ export default function SpeakingExam({
             <p
               ref={errorRef}
               role="alert"
-              className="mt-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+              className="mt-3 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
             >
               {error}
             </p>

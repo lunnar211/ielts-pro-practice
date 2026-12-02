@@ -298,37 +298,37 @@ export default function ListeningExam({
       <div className="mx-auto max-w-4xl px-4 py-10">
         <Link
           href="/practice/listening"
-          className="text-sm font-medium text-brand-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-brand-400"
+          className="text-sm font-medium text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:text-accent-light"
         >
           ← Back to Listening tests
         </Link>
-        <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="mt-4 text-2xl font-bold text-ink dark:text-inkDark">
           Listening results — {test.title}
         </h1>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:max-w-md">
-          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Raw score</p>
-            <p className="mt-1 text-3xl font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Raw score</p>
+            <p className="mt-1 text-3xl font-bold text-ink dark:text-inkDark">
               {result.raw} / 40
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Band score</p>
-            <p className="mt-1 text-3xl font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Band score</p>
+            <p className="mt-1 text-3xl font-bold text-ink dark:text-inkDark">
               {result.band}
             </p>
           </div>
         </div>
         {saveNote && (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{saveNote}</p>
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">{saveNote}</p>
         )}
 
         {sections.map((section) => (
           <section
             key={section.id}
-            className="mt-10 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-10 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
           >
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-ink dark:text-inkDark">
               Section {section.number}: {section.title}
             </h2>
             <ol className="mt-4 space-y-4">
@@ -338,10 +338,10 @@ export default function ListeningExam({
                 return (
                   <li
                     key={question.id}
-                    className="rounded-md border border-slate-200 p-4 dark:border-slate-700"
+                    className="rounded-[10px] border border-line p-4 dark:border-lineDark"
                   >
-                    <p className="font-medium text-slate-900 dark:text-white">
-                      <span className="mr-2 text-slate-500 dark:text-slate-400">
+                    <p className="font-medium text-ink dark:text-inkDark">
+                      <span className="mr-2 text-muted dark:text-mutedDark">
                         Q{questionNumber}
                       </span>
                       {question.prompt}
@@ -357,14 +357,14 @@ export default function ListeningExam({
                         {item?.correct ? "Correct" : "Incorrect"}
                       </span>
                     </p>
-                    <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                    <p className="mt-1 text-sm text-ink dark:text-mutedDark">
                       Your answer:{" "}
                       <span className="font-medium">
                         {item?.userAnswer?.trim() ? item.userAnswer : "— no answer —"}
                       </span>
                     </p>
                     {!item?.correct && (
-                      <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                      <p className="mt-1 text-sm text-ink dark:text-mutedDark">
                         Correct answer:{" "}
                         <span className="font-medium">{item?.correctAnswer}</span>
                       </p>
@@ -374,10 +374,10 @@ export default function ListeningExam({
               })}
             </ol>
             <details className="mt-5" open>
-              <summary className="cursor-pointer text-sm font-medium text-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-brand-400">
+              <summary className="cursor-pointer text-sm font-medium text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:text-accent-light">
                 Transcript for review
               </summary>
-              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink dark:text-mutedDark">
                 {section.transcript}
               </p>
             </details>
@@ -415,20 +415,20 @@ export default function ListeningExam({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-ink dark:text-inkDark">
             Listening — {test.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">
             {phase === "listening"
               ? "Listen to each section once, then answer the questions."
               : "Answer transfer time — you can still edit your answers, but no audio will play."}
           </p>
         </div>
         <div
-          className={`rounded-lg border px-4 py-2 text-center ${
+          className={`rounded-2xl border px-4 py-2 text-center ${
             timerUrgent
               ? "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950"
-              : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+              : "border-line bg-surface dark:border-lineDark dark:bg-surfaceDark"
           }`}
           role="timer"
           aria-live="off"
@@ -438,14 +438,14 @@ export default function ListeningExam({
               : "Answer transfer time remaining"
           }
         >
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted dark:text-mutedDark">
             {phase === "listening" ? "Listening" : "Answer transfer"}
           </p>
           <p
             className={`text-2xl font-bold tabular-nums ${
               timerUrgent
                 ? "text-red-700 dark:text-red-400"
-                : "text-slate-900 dark:text-white"
+                : "text-ink dark:text-inkDark"
             }`}
           >
             {formatTime(secondsLeft)}
@@ -453,7 +453,7 @@ export default function ListeningExam({
         </div>
       </div>
 
-      <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-4 text-sm text-muted dark:text-mutedDark">
         Answered: {answeredCount} / {totalQuestions} · Sections played:{" "}
         {sections.filter((s) => played[s.id]).length} / {sections.length}
       </p>
@@ -467,16 +467,16 @@ export default function ListeningExam({
           <section
             key={section.id}
             aria-labelledby={`section-${section.id}-heading`}
-            className="mt-8 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-8 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h2
                 id={`section-${section.id}-heading`}
-                className="text-lg font-semibold text-slate-900 dark:text-white"
+                className="text-lg font-semibold text-ink dark:text-inkDark"
               >
                 Section {section.number}: {section.title}
               </h2>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full bg-sand px-3 py-1 text-xs font-medium text-ink dark:bg-sandDark dark:text-mutedDark">
                 {isPlaying
                   ? "Playing…"
                   : isPlayed
@@ -490,7 +490,7 @@ export default function ListeningExam({
                 type="button"
                 onClick={() => playSection(section)}
                 disabled={playDisabled}
-                className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isPlaying
                   ? "Playing…"
@@ -501,7 +501,7 @@ export default function ListeningExam({
                       : `Play Section ${section.number}`}
               </button>
               {!section.audioUrl && (
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-sm text-muted dark:text-mutedDark">
                   Practice audio — text-to-speech reading of the transcript.
                   Upload a real recording in the Admin panel for the full exam
                   experience.
@@ -510,13 +510,13 @@ export default function ListeningExam({
               {ttsError?.sectionId === section.id && (
                 <p
                   role="alert"
-                  className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                  className="mt-2 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
                 >
                   {ttsError.message}
                 </p>
               )}
               {phase === "transfer" && (
-                <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-sm text-muted dark:text-mutedDark">
                   Transfer time: check and edit your answers below.
                 </p>
               )}
@@ -531,9 +531,9 @@ export default function ListeningExam({
                   <li key={question.id}>
                     <p
                       id={labelId}
-                      className="font-medium text-slate-900 dark:text-white"
+                      className="font-medium text-ink dark:text-inkDark"
                     >
-                      <span className="mr-2 text-slate-500 dark:text-slate-400">
+                      <span className="mr-2 text-muted dark:text-mutedDark">
                         Q{questionNumber}
                       </span>
                       {question.prompt}
@@ -548,7 +548,7 @@ export default function ListeningExam({
                           {question.options.map((option) => (
                             <label
                               key={option}
-                              className="flex cursor-pointer items-start gap-2 rounded-md border border-slate-200 px-3 py-2 text-slate-800 hover:border-brand-500 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 dark:border-slate-700 dark:text-slate-200 dark:hover:border-brand-400 dark:has-[:checked]:border-brand-400 dark:has-[:checked]:bg-brand-950"
+                              className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-line px-3 py-2 text-ink hover:border-accent-ring has-[:checked]:border-accent has-[:checked]:bg-accent-tint dark:border-lineDark dark:text-inkDark dark:hover:border-accent-light dark:has-[:checked]:border-accent-light dark:has-[:checked]:bg-accent-tintDark"
                             >
                               <input
                                 type="radio"
@@ -556,7 +556,7 @@ export default function ListeningExam({
                                 value={option}
                                 checked={value === option}
                                 onChange={() => setAnswer(question.id, option)}
-                                className="mt-1 accent-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                                className="mt-1 accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                               />
                               <span>{option}</span>
                             </label>
@@ -573,7 +573,7 @@ export default function ListeningExam({
                         aria-labelledby={labelId}
                         placeholder="Type your answer"
                         autoComplete="off"
-                        className="mt-3 w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                        className="mt-3 w-full max-w-md rounded-[10px] border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
                       />
                     )}
 
@@ -584,7 +584,7 @@ export default function ListeningExam({
                           value={value}
                           onChange={(e) => setAnswer(question.id, e.target.value)}
                           aria-labelledby={labelId}
-                          className="mt-3 w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-brand-600 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                          className="mt-3 w-full max-w-md rounded-[10px] border border-line bg-surface px-3 py-2 text-ink focus:border-accent focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
                         >
                           <option value="">Choose an answer</option>
                           {question.options.map((option) => (
@@ -602,7 +602,7 @@ export default function ListeningExam({
         );
       })}
 
-      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
         {phase === "listening" && (
           <button
             type="button"
@@ -613,19 +613,19 @@ export default function ListeningExam({
                 ? "Start the 10-minute answer transfer time"
                 : "Play all 4 sections first"
             }
-            className="rounded-md bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+            className="rounded-[10px] bg-ink px-4 py-2 font-semibold text-white hover:bg-stone-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50 dark:bg-inkDark dark:text-ink dark:hover:bg-surface"
           >
             Begin answer transfer
           </button>
         )}
         {phase === "listening" && !allPlayed && (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Play all 4 sections to start transfer time early — or wait for the
             30-minute clock to finish.
           </p>
         )}
         {phase === "transfer" && (
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Transfer time ends automatically at 0:00. You can submit early.
           </p>
         )}
@@ -634,7 +634,7 @@ export default function ListeningExam({
           <button
             type="button"
             onClick={() => setConfirmingSubmit(true)}
-            className="ml-auto rounded-md bg-brand-600 px-5 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="ml-auto rounded-[10px] bg-accent px-5 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
           >
             Submit
           </button>
@@ -644,20 +644,20 @@ export default function ListeningExam({
             role="group"
             aria-label="Confirm submission"
           >
-            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+            <p className="text-sm font-medium text-ink dark:text-inkDark">
               Submit now? You cannot change answers after submitting.
             </p>
             <button
               type="button"
               onClick={submit}
-              className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
             >
               Yes, submit
             </button>
             <button
               type="button"
               onClick={() => setConfirmingSubmit(false)}
-              className="rounded-md border border-slate-300 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-[10px] border border-line px-4 py-2 font-semibold text-ink hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
             >
               Keep working
             </button>

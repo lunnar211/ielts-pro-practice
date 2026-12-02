@@ -31,7 +31,7 @@ function CriteriaTable({ result }: { result: TaskResult }) {
       {result.criteria.map((criterion) => (
         <div
           key={criterion.name}
-          className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
+          className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark"
         >
           <div className="flex items-baseline justify-between gap-3">
             <h4 className="font-semibold">{criterion.name}</h4>
@@ -39,7 +39,7 @@ function CriteriaTable({ result }: { result: TaskResult }) {
               {criterion.band.toFixed(1)}
             </span>
           </div>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-sm text-muted dark:text-mutedDark">
             {criterion.justification}
           </p>
         </div>
@@ -58,13 +58,13 @@ function TaskReport({
   return (
     <section
       aria-label={`${title} report`}
-      className="rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900/50"
+      className="rounded-2xl border border-line bg-sand p-5 dark:border-lineDark dark:bg-surfaceDark/50"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-lg font-semibold">{title}</h3>
         <p className="text-lg">
           Band <span className="font-mono text-2xl font-bold">{result.overallBand.toFixed(1)}</span>
-          <span className="ml-2 text-sm text-slate-500 dark:text-slate-400">
+          <span className="ml-2 text-sm text-muted dark:text-mutedDark">
             {result.wordCount} words
             {result.underLength ? " · under length" : ""}
           </span>
@@ -72,14 +72,14 @@ function TaskReport({
       </div>
 
       {result.underLength && (
-        <p className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="mt-3 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           {result.underLengthNote ??
             `Under-length answer: ${result.wordCount} words, below the minimum. In the real test this lowers the Task Achievement / Task Response band.`}
         </p>
       )}
 
       {(result.offTopic || result.memorisedTemplate) && (
-        <div className="mt-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+        <div className="mt-3 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
           {result.offTopic && (
             <p>
               <strong>Off-topic:</strong> {result.offTopicNote}
@@ -99,7 +99,7 @@ function TaskReport({
       {result.paragraphAnalysis.length > 0 && (
         <div className="mt-5">
           <h4 className="font-semibold">Paragraph structure</h4>
-          <ul className="mt-2 space-y-2 text-sm text-slate-700 dark:text-slate-200">
+          <ul className="mt-2 space-y-2 text-sm text-ink dark:text-inkDark">
             {result.paragraphAnalysis.map((entry, index) => (
               <li key={index}>
                 <strong>Paragraph {entry.paragraph || index + 1}:</strong>{" "}
@@ -117,7 +117,7 @@ function TaskReport({
             {result.correctedSentences.map((entry, index) => (
               <li
                 key={index}
-                className="rounded-md border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+                className="rounded-[10px] border border-line bg-surface p-3 dark:border-lineDark dark:bg-surfaceDark"
               >
                 <p>
                   <span className="text-red-700 line-through dark:text-red-300">
@@ -127,7 +127,7 @@ function TaskReport({
                 <p className="mt-1 font-medium text-green-700 dark:text-green-300">
                   {entry.corrected}
                 </p>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">
+                <p className="mt-1 text-muted dark:text-mutedDark">
                   {entry.explanation}
                 </p>
               </li>
@@ -145,7 +145,7 @@ function TaskReport({
                 <span className="line-through">{entry.original}</span> →{" "}
                 <strong>{entry.upgrade}</strong>
                 {entry.example ? (
-                  <span className="text-slate-600 dark:text-slate-300">
+                  <span className="text-muted dark:text-mutedDark">
                     {" "}
                     — “{entry.example}”
                   </span>
@@ -159,7 +159,7 @@ function TaskReport({
       {result.modelAnswer && (
         <div className="mt-5">
           <h4 className="font-semibold">Band 7+ model answer</h4>
-          <div className="mt-2 space-y-3 whitespace-pre-wrap rounded-md border border-slate-200 bg-white p-4 text-sm leading-relaxed dark:border-slate-700 dark:bg-slate-900">
+          <div className="mt-2 space-y-3 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-4 text-sm leading-relaxed dark:border-lineDark dark:bg-surfaceDark">
             {result.modelAnswer}
           </div>
         </div>
@@ -399,23 +399,23 @@ export default function WritingExam({
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
         <h1 className="text-2xl font-bold">Writing results</h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-muted dark:text-mutedDark">
           {test.title} · {test.track === "academic" ? "Academic" : "General Training"}
         </p>
 
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Overall Writing band — Task 1 + Task 2 (Task 2 counts double)
           </p>
           <p className="mt-1 font-mono text-4xl font-bold">{overall.toFixed(1)}</p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">
             Task 1: {result1.overallBand.toFixed(1)} · Task 2:{" "}
             {result2.overallBand.toFixed(1)}
           </p>
         </div>
 
         {saveStatus && (
-          <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">{saveStatus}</p>
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">{saveStatus}</p>
         )}
 
         <div className="mt-8 space-y-8">
@@ -424,9 +424,9 @@ export default function WritingExam({
         </div>
 
         {improvements.length > 0 && (
-          <div className="mt-8 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
             <h3 className="text-lg font-semibold">3 specific improvements</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink dark:text-inkDark">
               {improvements.slice(0, 3).map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
@@ -434,7 +434,7 @@ export default function WritingExam({
           </div>
         )}
 
-        <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">{DISCLAIMER}</p>
+        <p className="mt-6 text-sm text-muted dark:text-mutedDark">{DISCLAIMER}</p>
       </div>
     );
   }
@@ -446,16 +446,16 @@ export default function WritingExam({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{test.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Writing · {test.track === "academic" ? "Academic" : "General Training"} ·
             60 minutes · Task 1 + Task 2
           </p>
         </div>
         <div
-          className={`rounded-lg border px-4 py-2 text-center ${
+          className={`rounded-2xl border px-4 py-2 text-center ${
             timeIsLow
               ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
-              : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+              : "border-line bg-surface dark:border-lineDark dark:bg-surfaceDark"
           }`}
           role="timer"
           aria-live="polite"
@@ -466,7 +466,7 @@ export default function WritingExam({
         </div>
       </header>
 
-      <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-3 text-sm text-muted dark:text-mutedDark">
         Suggested time: 20 minutes for Task 1, 40 minutes for Task 2. The test
         submits automatically when the timer reaches 0:00.
       </p>
@@ -475,25 +475,25 @@ export default function WritingExam({
         {/* ------------------------------ Task 1 ------------------------------ */}
         <section
           aria-label="Writing Task 1"
-          className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
         >
           <h2 className="text-lg font-semibold">
             Task 1 — {task1.type === "letter" ? "Letter" : "Chart / diagram"} · about
             20 minutes · at least {task1Min} words
           </h2>
-          <p className="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">
+          <p className="mt-2 leading-relaxed text-ink dark:text-inkDark">
             {task1.prompt}
           </p>
           {task1.type !== "letter" && task1.chartDescription && (
-            <div className="mt-3 rounded-md bg-slate-100 p-3 text-sm dark:bg-slate-800">
+            <div className="mt-3 rounded-[10px] bg-sand p-3 text-sm dark:bg-sandDark">
               <p className="font-semibold">Chart data</p>
-              <p className="mt-1 text-slate-700 dark:text-slate-200">
+              <p className="mt-1 text-ink dark:text-inkDark">
                 {task1.chartDescription}
               </p>
             </div>
           )}
           {task1.type === "letter" && task1.chartDescription && (
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm text-muted dark:text-mutedDark">
               {task1.chartDescription}
             </p>
           )}
@@ -510,9 +510,9 @@ export default function WritingExam({
             onChange={(event) => setTask1Text(event.target.value)}
             rows={10}
             placeholder="Type your Task 1 answer here, or upload a photo of your handwritten answer below…"
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+            className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
           />
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">
             {task1Words} words · minimum {task1Min}
             {task1Words < task1Min ? " — under length" : " ✓"}
           </p>
@@ -536,12 +536,12 @@ export default function WritingExam({
               }}
               className="mt-1 text-sm"
             />
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted dark:text-mutedDark">
               The photo is read on your device. PDFs cannot be read directly —
               convert the PDF page to an image first.
             </p>
             {ocrStatus.task1 && (
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-sm text-muted dark:text-mutedDark">
                 {ocrStatus.task1}
               </p>
             )}
@@ -551,12 +551,12 @@ export default function WritingExam({
         {/* ------------------------------ Task 2 ------------------------------ */}
         <section
           aria-label="Writing Task 2"
-          className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
         >
           <h2 className="text-lg font-semibold">
             Task 2 — Essay · about 40 minutes · at least {task2Min} words
           </h2>
-          <p className="mt-2 leading-relaxed text-slate-700 dark:text-slate-200">
+          <p className="mt-2 leading-relaxed text-ink dark:text-inkDark">
             {test.writing.task2.prompt}
           </p>
 
@@ -572,9 +572,9 @@ export default function WritingExam({
             onChange={(event) => setTask2Text(event.target.value)}
             rows={14}
             placeholder="Type your Task 2 essay here, or upload a photo of your handwritten essay below…"
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+            className="mt-1 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-sm leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
           />
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">
             {task2Words} words · minimum {task2Min}
             {task2Words < task2Min ? " — under length" : " ✓"}
           </p>
@@ -598,20 +598,20 @@ export default function WritingExam({
               }}
               className="mt-1 text-sm"
             />
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-muted dark:text-mutedDark">
               The photo is read on your device. PDFs cannot be read directly —
               convert the PDF page to an image first.
             </p>
             {ocrStatus.task2 && (
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-sm text-muted dark:text-mutedDark">
                 {ocrStatus.task2}
               </p>
             )}
           </div>
         </section>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">
             Task 1: {task1Words} / {task1Min} words · Task 2: {task2Words} /{" "}
             {task2Min} words. Both answers are sent for AI marking when you
             submit.
@@ -621,7 +621,7 @@ export default function WritingExam({
               type="button"
               onClick={() => setConfirming(true)}
               disabled={marking}
-              className="mt-3 w-full rounded-md bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              className="mt-3 w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
             >
               Submit for marking
             </button>
@@ -635,7 +635,7 @@ export default function WritingExam({
                   type="button"
                   onClick={() => void submit()}
                   disabled={marking}
-                  className="flex-1 rounded-md bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
                 >
                   {marking ? "Marking… please wait" : "Yes, submit"}
                 </button>
@@ -643,7 +643,7 @@ export default function WritingExam({
                   type="button"
                   onClick={() => setConfirming(false)}
                   disabled={marking}
-                  className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 font-semibold hover:bg-slate-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+                  className="flex-1 rounded-[10px] border border-line px-4 py-2.5 font-semibold hover:bg-sand disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
                 >
                   Keep working
                 </button>
@@ -651,7 +651,7 @@ export default function WritingExam({
             </div>
           )}
           {marking && (
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm text-muted dark:text-mutedDark">
               The AI examiner is reading both answers… this can take up to a
               minute.
             </p>
@@ -660,7 +660,7 @@ export default function WritingExam({
             <p
               ref={errorRef}
               role="alert"
-              className="mt-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+              className="mt-3 rounded-[10px] border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
             >
               {error}
             </p>

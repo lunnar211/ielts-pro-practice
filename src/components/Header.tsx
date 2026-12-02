@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Type } from "lucide-react";
+import { GraduationCap, Moon, Sun, Type } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -14,6 +14,9 @@ const NAV_LINKS = [
   { href: "/band-descriptors", label: "Band Guide" },
   { href: "/dashboard", label: "Dashboard" },
 ];
+
+const iconBtn =
+  "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-line p-3 text-muted hover:bg-sand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:border-lineDark dark:text-mutedDark dark:hover:bg-sandDark";
 
 export default function Header() {
   const { theme, setTheme } = useTheme();
@@ -39,17 +42,26 @@ export default function Header() {
   }, [largeText]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur dark:border-lineDark dark:bg-paperDark/95">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="text-lg font-bold text-slate-900 dark:text-white">
-          IELTS <span className="text-brand-600">Pro Practice</span>
+        <Link
+          href="/"
+          className="flex min-h-[44px] items-center gap-2.5 rounded-[10px] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white dark:bg-accent-light dark:text-[#042F2E]">
+            <GraduationCap className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="font-display text-lg font-extrabold leading-6 text-ink dark:text-inkDark">
+            IELTS{" "}
+            <span className="text-accent dark:text-accent-light">Pro Practice</span>
+          </span>
         </Link>
-        <nav className="hidden items-center gap-6 sm:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+              className="inline-flex min-h-[44px] items-center rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-sand hover:text-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-mutedDark dark:hover:bg-sandDark dark:hover:text-accent-light"
             >
               {link.label}
             </Link>
@@ -62,7 +74,7 @@ export default function Header() {
             aria-pressed={largeText}
             aria-label="Toggle large text"
             title="Large text (accessibility)"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-slate-200 p-3 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className={iconBtn}
           >
             <Type className="h-4 w-4" />
           </button>
@@ -71,21 +83,21 @@ export default function Header() {
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label="Toggle dark mode"
             title="Toggle dark / light mode"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-slate-200 p-3 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className={iconBtn}
           >
             {mounted && theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
       </div>
       <nav
-        className="flex items-center gap-6 overflow-x-auto border-t border-slate-100 px-4 py-2 sm:hidden dark:border-slate-800"
+        className="flex items-center gap-1 overflow-x-auto border-t border-line px-4 py-1.5 lg:hidden dark:border-lineDark"
         aria-label="Main navigation (mobile)"
       >
         {NAV_LINKS.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className="flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300"
+            className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-sand hover:text-accent dark:text-mutedDark dark:hover:bg-sandDark dark:hover:text-accent-light"
           >
             {link.label}
           </Link>

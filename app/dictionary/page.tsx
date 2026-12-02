@@ -54,23 +54,23 @@ function WordCard({
 }) {
   return (
     <article
-      className={`rounded-lg border p-5 ${
+      className={`rounded-2xl border p-5 ${
         highlight
-          ? "border-brand-600/40 bg-brand-50 dark:border-brand-400/40 dark:bg-brand-950/40"
-          : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+          ? "border-accent/40 bg-accent-tint dark:border-accent-light/40 dark:bg-accent-tintDark/40"
+          : "border-line bg-surface dark:border-lineDark dark:bg-surfaceDark"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3
-            className={`font-bold text-slate-900 dark:text-white ${
+            className={`font-bold text-ink dark:text-inkDark ${
               beginnerMode ? "text-2xl" : "text-xl"
             }`}
           >
             {word.word}
           </h3>
           {!beginnerMode && (
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-muted dark:text-mutedDark">
               {word.pos} · {word.level}
             </p>
           )}
@@ -79,29 +79,29 @@ function WordCard({
           type="button"
           onClick={() => speak(word.word)}
           aria-label={`Hear ${word.word}`}
-          className="rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="rounded-full border border-line p-2 text-muted hover:bg-sand dark:border-lineDark dark:text-mutedDark dark:hover:bg-sandDark"
         >
           <Volume2 className="h-4 w-4" />
         </button>
       </div>
-      <p className={`mt-3 text-slate-700 dark:text-slate-300 ${beginnerMode ? "text-lg" : ""}`}>
+      <p className={`mt-3 text-ink dark:text-mutedDark ${beginnerMode ? "text-lg" : ""}`}>
         {word.meaning}
       </p>
-      <p className={`mt-1 text-slate-600 dark:text-slate-400 ${beginnerMode ? "text-lg" : ""}`}>
+      <p className={`mt-1 text-muted dark:text-mutedDark ${beginnerMode ? "text-lg" : ""}`}>
         {word.nepali}
       </p>
       <p className={`mt-3 ${beginnerMode ? "text-lg" : "text-sm"}`}>
         <span className="font-semibold text-green-700 dark:text-green-400">Same words: </span>
-        <span className="text-slate-700 dark:text-slate-300">{word.synonyms.join(", ")}</span>
+        <span className="text-ink dark:text-mutedDark">{word.synonyms.join(", ")}</span>
       </p>
       {!beginnerMode && word.antonym !== "" && (
         <p className="mt-1 text-sm">
           <span className="font-semibold text-red-700 dark:text-red-400">Opposite: </span>
-          <span className="text-slate-700 dark:text-slate-300">{word.antonym}</span>
+          <span className="text-ink dark:text-mutedDark">{word.antonym}</span>
         </p>
       )}
       <p
-        className={`mt-3 italic text-slate-600 dark:text-slate-400 ${
+        className={`mt-3 italic text-muted dark:text-mutedDark ${
           beginnerMode ? "text-lg" : "text-sm"
         }`}
       >
@@ -195,8 +195,8 @@ export default function DictionaryPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Synonyms Dictionary</h1>
-      <p className="mt-2 max-w-3xl text-slate-600 dark:text-slate-300">
+      <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Synonyms Dictionary</h1>
+      <p className="mt-2 max-w-3xl text-muted dark:text-mutedDark">
         Find a better word. Learn synonyms for IELTS Writing and Speaking.
       </p>
 
@@ -206,10 +206,10 @@ export default function DictionaryPage() {
           type="button"
           onClick={() => setMode("dictionary")}
           aria-pressed={mode === "dictionary"}
-          className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
+          className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-semibold ${
             mode === "dictionary"
-              ? "bg-brand-600 text-white"
-              : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              ? "bg-accent text-white"
+              : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
           }`}
         >
           <BookOpen className="h-4 w-4" />
@@ -219,10 +219,10 @@ export default function DictionaryPage() {
           type="button"
           onClick={startQuiz}
           aria-pressed={mode === "quiz"}
-          className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
+          className={`flex items-center gap-2 rounded-[10px] px-4 py-2 text-sm font-semibold ${
             mode === "quiz"
-              ? "bg-brand-600 text-white"
-              : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              ? "bg-accent text-white"
+              : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
           }`}
         >
           <Lightbulb className="h-4 w-4" />
@@ -236,18 +236,18 @@ export default function DictionaryPage() {
           aria-pressed={beginnerMode}
           className={`ml-auto flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${
             beginnerMode
-              ? "border-brand-600 bg-brand-600 text-white"
-              : "border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+              ? "border-accent bg-accent text-white"
+              : "border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
           }`}
         >
           <span
             aria-hidden="true"
             className={`relative h-5 w-9 rounded-full transition-colors ${
-              beginnerMode ? "bg-white/30" : "bg-slate-300 dark:bg-slate-600"
+              beginnerMode ? "bg-surface/30" : "bg-line dark:bg-lineDark"
             }`}
           >
             <span
-              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${
+              className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all ${
                 beginnerMode ? "left-5" : "left-0.5"
               }`}
             />
@@ -256,7 +256,7 @@ export default function DictionaryPage() {
         </button>
       </div>
       {beginnerMode && (
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-2 text-sm text-muted dark:text-mutedDark">
           Beginner mode is on: easy words first, bigger text, and only the simple parts.
         </p>
       )}
@@ -265,8 +265,8 @@ export default function DictionaryPage() {
         <>
           {/* Word of the day */}
           <section className="mt-8" aria-label="Word of the day">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
-              <Lightbulb className="h-5 w-5 text-brand-600" />
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-ink dark:text-inkDark">
+              <Lightbulb className="h-5 w-5 text-accent" />
               Word of the day — {todayLabel}
             </h2>
             <div className="mt-3">
@@ -278,12 +278,12 @@ export default function DictionaryPage() {
           <section className="mt-8">
             <label
               htmlFor="dictionary-search"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="block text-sm font-medium text-ink dark:text-mutedDark"
             >
               Search a word
             </label>
             <div className="relative mt-1 max-w-xl">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 id="dictionary-search"
                 type="search"
@@ -293,11 +293,11 @@ export default function DictionaryPage() {
                   setVisibleCount(PAGE_SIZE);
                 }}
                 placeholder="Type a word, for example: important"
-                className="w-full rounded-md border border-slate-300 py-2 pl-10 pr-3 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                className="w-full rounded-[10px] border border-line py-2 pl-10 pr-3 text-ink dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
               />
             </div>
             {isSearching && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
+              <p className="mt-2 text-sm text-muted dark:text-mutedDark" aria-live="polite">
                 {searchResults.length}{" "}
                 {searchResults.length === 1 ? "word" : "words"} found
               </p>
@@ -307,7 +307,7 @@ export default function DictionaryPage() {
           {/* Browse: topics + level filter (only when not searching) */}
           {!isSearching && (
             <section className="mt-8">
-              <h2 className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              <h2 className="text-sm font-medium text-ink dark:text-mutedDark">
                 Browse by topic
               </h2>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Topics">
@@ -322,8 +322,8 @@ export default function DictionaryPage() {
                     aria-pressed={topic === t}
                     className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
                       topic === t
-                        ? "bg-brand-600 text-white"
-                        : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                        ? "bg-accent text-white"
+                        : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
                     }`}
                   >
                     {t}
@@ -340,17 +340,17 @@ export default function DictionaryPage() {
                       setVisibleCount(PAGE_SIZE);
                     }}
                     aria-pressed={level === l}
-                    className={`rounded-md px-3 py-1.5 text-sm font-semibold ${
+                    className={`rounded-[10px] px-3 py-1.5 text-sm font-semibold ${
                       level === l
-                        ? "bg-brand-600 text-white"
-                        : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                        ? "bg-accent text-white"
+                        : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
                     }`}
                   >
                     {l}
                   </button>
                 ))}
               </div>
-              <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-3 text-sm text-muted dark:text-mutedDark">
                 {browseWords.length} {browseWords.length === 1 ? "word" : "words"} in {topic}
                 {level !== "All" ? ` (${level})` : ""}.
               </p>
@@ -360,7 +360,7 @@ export default function DictionaryPage() {
           {/* Word cards */}
           <section className="mt-6">
             {shownWords.length === 0 ? (
-              <p className="rounded-lg border border-slate-200 bg-white p-5 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+              <p className="rounded-2xl border border-line bg-surface p-5 text-muted dark:border-lineDark dark:bg-surfaceDark dark:text-mutedDark">
                 No word found. Try another word, or pick a topic above.
               </p>
             ) : (
@@ -375,7 +375,7 @@ export default function DictionaryPage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                      className="rounded-md bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                      className="rounded-[10px] bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
                     >
                       Show more ({shownWords.length - visibleCount} more)
                     </button>
@@ -389,21 +389,21 @@ export default function DictionaryPage() {
         /* Quiz mode */
         <section className="mt-8">
           {questions.length === 0 ? (
-            <p className="text-slate-600 dark:text-slate-300">Loading quiz…</p>
+            <p className="text-muted dark:text-mutedDark">Loading quiz…</p>
           ) : quizFinished ? (
-            <article className="rounded-lg border border-slate-200 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-              <Trophy className="mx-auto h-10 w-10 text-brand-600" />
-              <h2 className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
+            <article className="rounded-2xl border border-line bg-surface p-6 text-center dark:border-lineDark dark:bg-surfaceDark">
+              <Trophy className="mx-auto h-10 w-10 text-accent" />
+              <h2 className="mt-3 text-2xl font-bold text-ink dark:text-inkDark">
                 You got {score} / {questions.length}
               </h2>
-              <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-lg text-muted dark:text-mutedDark">
                 {scoreMessage(score)}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
                   onClick={startQuiz}
-                  className="flex items-center gap-2 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                  className="flex items-center gap-2 rounded-[10px] bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Try again
@@ -411,18 +411,18 @@ export default function DictionaryPage() {
                 <button
                   type="button"
                   onClick={() => setMode("dictionary")}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="rounded-[10px] border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
                 >
                   Back to dictionary
                 </button>
               </div>
             </article>
           ) : (
-            <article className="rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+            <article className="rounded-2xl border border-line bg-surface p-6 dark:border-lineDark dark:bg-surfaceDark">
+              <p className="text-sm text-muted dark:text-mutedDark">
                 Question {questionIndex + 1} of {questions.length} · Score: {score}
               </p>
-              <h2 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="mt-3 text-xl font-bold text-ink dark:text-inkDark">
                 {currentQuestion.question}
               </h2>
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -430,14 +430,14 @@ export default function DictionaryPage() {
                   const isCorrect = option === currentQuestion.answer;
                   const isPicked = option === selectedOption;
                   let style =
-                    "border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800";
+                    "border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark";
                   if (selectedOption !== null) {
                     if (isCorrect) {
                       style = "border-green-600 bg-green-50 text-green-800 dark:border-green-500 dark:bg-green-950 dark:text-green-300";
                     } else if (isPicked) {
                       style = "border-red-600 bg-red-50 text-red-800 dark:border-red-500 dark:bg-red-950 dark:text-red-300";
                     } else {
-                      style = "border-slate-200 text-slate-400 dark:border-slate-700 dark:text-slate-500";
+                      style = "border-line text-muted dark:border-lineDark dark:text-muted";
                     }
                   }
                   return (
@@ -446,7 +446,7 @@ export default function DictionaryPage() {
                       type="button"
                       onClick={() => pickOption(option)}
                       disabled={selectedOption !== null}
-                      className={`flex items-center justify-between gap-2 rounded-md border px-4 py-3 text-left text-base font-semibold ${style}`}
+                      className={`flex items-center justify-between gap-2 rounded-[10px] border px-4 py-3 text-left text-base font-semibold ${style}`}
                     >
                       {option}
                       {selectedOption !== null && isCorrect && (
@@ -475,7 +475,7 @@ export default function DictionaryPage() {
                   <button
                     type="button"
                     onClick={nextQuestion}
-                    className="mt-4 rounded-md bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                    className="mt-4 rounded-[10px] bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
                   >
                     {questionIndex + 1 >= questions.length ? "See my score" : "Next"}
                   </button>
@@ -484,7 +484,7 @@ export default function DictionaryPage() {
               <button
                 type="button"
                 onClick={() => setMode("dictionary")}
-                className="mt-6 text-sm font-semibold text-brand-600 hover:underline"
+                className="mt-6 text-sm font-semibold text-accent hover:underline"
               >
                 Back to dictionary
               </button>

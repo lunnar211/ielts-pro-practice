@@ -180,8 +180,8 @@ export default function AttemptDetailPage({
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Result</h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">Loading your result…</p>
+        <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Result</h1>
+        <p className="mt-3 text-muted dark:text-mutedDark">Loading your result…</p>
       </div>
     );
   }
@@ -189,17 +189,17 @@ export default function AttemptDetailPage({
   if (!attempt) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-ink dark:text-inkDark">
           Attempt not found
         </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-muted dark:text-mutedDark">
           We could not find this attempt. It may have been saved on a different
           device, or in a different account. Device-only attempts only exist on
           the device where the test was taken.
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-block rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="mt-6 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
         >
           Back to dashboard
         </Link>
@@ -216,42 +216,42 @@ export default function AttemptDetailPage({
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Link
         href="/dashboard"
-        className="text-sm font-medium text-brand-600 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:text-brand-400"
+        className="text-sm font-medium text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:text-accent-light"
       >
         ← Back to dashboard
       </Link>
-      <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+      <h1 className="mt-4 text-2xl font-bold text-ink dark:text-inkDark">
         Result — {MODULE_LABELS[attempt.module]} · {attempt.testId}
       </h1>
-      <p className="mt-1 text-slate-600 dark:text-slate-300">
+      <p className="mt-1 text-muted dark:text-mutedDark">
         {formatDate(attempt.createdAt)}
         {attempt.localOnly ? " · saved on this device" : " · saved to your account"}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Band</p>
+        <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">Band</p>
           <p className="mt-1 font-mono text-3xl font-bold">{formatBand(attempt.band)}</p>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-5 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Raw score</p>
+        <div className="rounded-2xl border border-line bg-surface p-5 text-center dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">Raw score</p>
           <p className="mt-1 font-mono text-3xl font-bold">
             {attempt.rawScore === null ? "—" : attempt.rawScore}
           </p>
         </div>
-        <div className="col-span-2 rounded-lg border border-slate-200 bg-white p-5 text-center sm:col-span-1 dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Module</p>
+        <div className="col-span-2 rounded-2xl border border-line bg-surface p-5 text-center sm:col-span-1 dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">Module</p>
           <p className="mt-1 text-xl font-bold">{MODULE_LABELS[attempt.module]}</p>
         </div>
       </div>
 
       {attempt.module === "mock" && attempt.mockBands && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
           <h2 className="text-lg font-semibold">Module bands</h2>
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(["listening", "reading", "writing", "speaking"] as const).map((module) => (
               <li key={module} className="text-sm">
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-muted dark:text-mutedDark">
                   {MODULE_LABELS[module]}:{" "}
                 </span>
                 <span className="font-mono font-bold">
@@ -264,7 +264,7 @@ export default function AttemptDetailPage({
       )}
 
       {attempt.criteria.length > 0 && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
           <h2 className="text-lg font-semibold">Per-criterion breakdown</h2>
           <div className="mt-3 space-y-3">
             {attempt.criteria.map((criterion) => (
@@ -276,7 +276,7 @@ export default function AttemptDetailPage({
                   </span>
                 </div>
                 {criterion.justification && (
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                  <p className="mt-1 text-sm text-muted dark:text-mutedDark">
                     {criterion.justification}
                   </p>
                 )}
@@ -287,18 +287,18 @@ export default function AttemptDetailPage({
       )}
 
       {teacherComment && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
           <h2 className="text-lg font-semibold">Teacher comment</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+          <p className="mt-2 text-sm leading-relaxed text-ink dark:text-inkDark">
             {teacherComment}
           </p>
         </div>
       )}
 
       {radarData && (
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
           <h2 className="text-lg font-semibold">Score radar</h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{radarCaption}</p>
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">{radarCaption}</p>
           <div className="mt-2 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radarData} outerRadius="75%">
@@ -308,8 +308,8 @@ export default function AttemptDetailPage({
                 <Radar
                   name="Band"
                   dataKey="band"
-                  stroke="#2563eb"
-                  fill="#2563eb"
+                  stroke="#0F766E"
+                  fill="#0F766E"
                   fillOpacity={0.4}
                 />
                 <Tooltip formatter={(value) => [`${Number(value).toFixed(1)}`, "Band"]} />
@@ -323,16 +323,16 @@ export default function AttemptDetailPage({
         <button
           type="button"
           onClick={() => void downloadPdf()}
-          className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
         >
           Download PDF report
         </button>
         {pdfStatus && (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{pdfStatus}</p>
+          <p className="text-sm text-muted dark:text-mutedDark">{pdfStatus}</p>
         )}
       </div>
 
-      <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">{DISCLAIMER}</p>
+      <p className="mt-6 text-sm text-muted dark:text-mutedDark">{DISCLAIMER}</p>
     </div>
   );
 }

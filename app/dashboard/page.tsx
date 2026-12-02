@@ -200,8 +200,8 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-300">Loading your progress…</p>
+        <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Dashboard</h1>
+        <p className="mt-3 text-muted dark:text-mutedDark">Loading your progress…</p>
       </div>
     );
   }
@@ -209,18 +209,18 @@ export default function DashboardPage() {
   if (attempts.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-lg font-semibold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Dashboard</h1>
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-8 text-center dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-lg font-semibold text-ink dark:text-inkDark">
             No attempts yet — take a practice test
           </p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600 dark:text-slate-300">
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted dark:text-mutedDark">
             Your band history, weakest question types and streak will appear
             here after your first Listening, Reading, Writing or Speaking test.
           </p>
           <Link
             href="/practice"
-            className="mt-5 inline-block rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
           >
             Go to Practice
           </Link>
@@ -236,8 +236,8 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+      <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Dashboard</h1>
+      <p className="mt-1 text-sm text-muted dark:text-mutedDark">
         Attempts saved on this device. Everything is free — no account needed.
       </p>
 
@@ -249,19 +249,19 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-slate-700 dark:bg-slate-900">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line bg-surface p-5 lg:col-span-2 dark:border-lineDark dark:bg-surfaceDark">
+          <h2 className="text-lg font-semibold text-ink dark:text-inkDark">
             Band progress over time
           </h2>
           {chartData.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm text-muted dark:text-mutedDark">
               No band scores to chart yet.
             </p>
           ) : (
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.4} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#D6D3D1" opacity={0.4} />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                   <YAxis domain={[0, 9]} ticks={[0, 3, 5, 6, 7, 8, 9]} tick={{ fontSize: 12 }} />
                   <Tooltip
@@ -271,7 +271,7 @@ export default function DashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="band"
-                    stroke="#2563eb"
+                    stroke="#0F766E"
                     strokeWidth={2}
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
@@ -280,7 +280,7 @@ export default function DashboardPage() {
               </ResponsiveContainer>
             </div>
           )}
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-muted dark:text-mutedDark">
             One point per module attempt, oldest to newest. Full mock attempts
             are shown in the history below, not in this chart.
           </p>
@@ -293,12 +293,12 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+        <h2 className="text-lg font-semibold text-ink dark:text-inkDark">
           Weak question types
         </h2>
         {weakTypes.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-3 text-sm text-muted dark:text-mutedDark">
             No incorrect answers recorded yet — or your Listening and Reading
             attempts have no per-question detail. Keep practising and this list
             will show where you lose the most marks.
@@ -307,10 +307,10 @@ export default function DashboardPage() {
           <ul className="mt-3 space-y-2">
             {weakTypes.slice(0, 5).map((entry) => (
               <li key={entry.type} className="flex items-center justify-between gap-3 text-sm">
-                <span className="font-medium text-slate-800 dark:text-slate-100">
+                <span className="font-medium text-ink dark:text-inkDark">
                   {entry.type}
                 </span>
-                <span className="text-slate-600 dark:text-slate-300">
+                <span className="text-muted dark:text-mutedDark">
                   {entry.missed} missed of {entry.attempted} attempted
                   {entry.unanswered > 0
                     ? ` · ${entry.unanswered} unanswered`
@@ -322,12 +322,12 @@ export default function DashboardPage() {
         )}
       </div>
 
-      <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Test history</h2>
+      <div className="mt-6 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+        <h2 className="text-lg font-semibold text-ink dark:text-inkDark">Test history</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-96 text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              <tr className="border-b border-line text-muted dark:border-lineDark dark:text-mutedDark">
                 <th className="py-2 pr-3 font-medium">Date</th>
                 <th className="py-2 pr-3 font-medium">Test</th>
                 <th className="py-2 pr-3 font-medium">Module</th>
@@ -339,7 +339,7 @@ export default function DashboardPage() {
               {attempts.map((attempt) => (
                 <tr
                   key={attempt.id}
-                  className="border-b border-slate-100 last:border-0 dark:border-slate-800"
+                  className="border-b border-line last:border-0 dark:border-lineDark"
                 >
                   <td className="py-2 pr-3">{formatDate(attempt.createdAt)}</td>
                   <td className="py-2 pr-3">{attempt.testId}</td>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
                   <td className="py-2">
                     <Link
                       href={`/dashboard/attempt/${encodeURIComponent(attempt.id)}`}
-                      className="font-medium text-brand-600 hover:underline dark:text-brand-400"
+                      className="font-medium text-accent hover:underline dark:text-accent-light"
                     >
                       View result
                     </Link>
@@ -367,9 +367,9 @@ export default function DashboardPage() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-      <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
-      <p className="mt-1 font-mono text-3xl font-bold text-slate-900 dark:text-white">
+    <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+      <p className="text-sm text-muted dark:text-mutedDark">{label}</p>
+      <p className="mt-1 font-mono text-3xl font-bold text-ink dark:text-inkDark">
         {value}
       </p>
     </div>
@@ -386,11 +386,11 @@ function TargetBandCard({
   onSave: (value: number) => void;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+    <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+      <h2 className="text-lg font-semibold text-ink dark:text-inkDark">
         Target band tracker
       </h2>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-2 text-sm text-muted dark:text-mutedDark">
         Your target band is <strong className="font-mono">{targetBand.toFixed(1)}</strong>.
         Change it any time — it is saved to your profile when you are signed
         in, or on this device when you are not.
@@ -409,10 +409,10 @@ function TargetBandCard({
           const value = Number(event.target.value);
           if (Number.isFinite(value) && value >= 0 && value <= 9) onSave(value);
         }}
-        className="mt-1 w-32 rounded-md border border-slate-300 bg-white px-3 py-2 font-mono focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-slate-600 dark:bg-slate-800"
+        className="mt-1 w-32 rounded-[10px] border border-line bg-surface px-3 py-2 font-mono focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:bg-sandDark"
       />
       {savedMessage && (
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{savedMessage}</p>
+        <p className="mt-2 text-sm text-muted dark:text-mutedDark">{savedMessage}</p>
       )}
     </div>
   );

@@ -74,17 +74,17 @@ export default function MockTest({ test }: { test: IELTSTest }) {
     ];
     return (
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold text-ink dark:text-inkDark">
           Mock test complete — {test.title}
         </h1>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-muted dark:text-mutedDark">
           {test.track === "academic" ? "Academic" : "General Training"} · all four modules
         </p>
 
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">Overall band</p>
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-6 text-center dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">Overall band</p>
           <p className="mt-1 font-mono text-5xl font-bold">{overall.toFixed(1)}</p>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-sm text-muted dark:text-mutedDark">
             Mean of the four module bands, rounded to the nearest half band.
           </p>
         </div>
@@ -93,15 +93,15 @@ export default function MockTest({ test }: { test: IELTSTest }) {
           {rows.map((row) => (
             <div
               key={row.label}
-              className="rounded-lg border border-slate-200 bg-white p-4 text-center dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-2xl border border-line bg-surface p-4 text-center dark:border-lineDark dark:bg-surfaceDark"
             >
-              <p className="text-sm text-slate-500 dark:text-slate-400">{row.label}</p>
+              <p className="text-sm text-muted dark:text-mutedDark">{row.label}</p>
               <p className="mt-1 font-mono text-2xl font-bold">{row.band.toFixed(1)}</p>
             </div>
           ))}
         </div>
 
-        <p className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="mt-6 rounded-[10px] border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           AI estimate for practice only, not an official IELTS result. Writing
           and Speaking bands are AI estimates; Listening and Reading are marked
           against the answer key.
@@ -110,13 +110,13 @@ export default function MockTest({ test }: { test: IELTSTest }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/dashboard"
-            className="rounded-md bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
           >
             View my dashboard
           </Link>
           <Link
             href="/practice/mock"
-            className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 dark:border-slate-600 dark:hover:bg-slate-800"
+            className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
           >
             Take another mock test
           </Link>
@@ -129,7 +129,7 @@ export default function MockTest({ test }: { test: IELTSTest }) {
   return (
     <div>
       <div className="mx-auto max-w-4xl px-4 pt-8">
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <p className="text-sm font-medium text-muted dark:text-mutedDark">
           Full mock test — {test.title} · about 2h 45m in total, no pausing
         </p>
         <ol className="mt-3 flex flex-wrap gap-2" aria-label="Mock test progress">
@@ -139,12 +139,12 @@ export default function MockTest({ test }: { test: IELTSTest }) {
             return (
               <li
                 key={item.module}
-                className={`flex-1 min-w-28 rounded-md border px-3 py-2 text-sm ${
+                className={`flex-1 min-w-28 rounded-[10px] border px-3 py-2 text-sm ${
                   active
-                    ? "border-brand-600 bg-brand-50 font-semibold text-brand-700 dark:border-brand-400 dark:bg-brand-950 dark:text-brand-300"
+                    ? "border-accent bg-accent-tint font-semibold text-accent-hover dark:border-accent-light dark:bg-accent-tintDark dark:text-accent-light"
                     : done
                       ? "border-green-300 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-300"
-                      : "border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+                      : "border-line bg-surface text-muted dark:border-lineDark dark:bg-surfaceDark dark:text-mutedDark"
                 }`}
                 aria-current={active ? "step" : undefined}
               >
@@ -157,7 +157,7 @@ export default function MockTest({ test }: { test: IELTSTest }) {
             );
           })}
         </ol>
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-sm text-muted dark:text-mutedDark">
           Each module submits straight into the next one. Your per-module
           results are saved as usual — review them on your dashboard after the
           mock.

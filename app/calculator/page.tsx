@@ -23,12 +23,12 @@ function clampRaw(value: number): number {
 
 function TableCard({ title, note, rows }: { title: string; note: string; rows: BandRow[] }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-      <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{note}</p>
+    <article className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+      <h3 className="text-base font-semibold text-ink dark:text-inkDark">{title}</h3>
+      <p className="mt-1 text-xs text-muted dark:text-mutedDark">{note}</p>
       <table className="mt-4 w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-slate-500 dark:border-slate-700 dark:text-slate-400">
+          <tr className="border-b border-line text-left text-muted dark:border-lineDark dark:text-mutedDark">
             <th className="pb-2 font-medium">Correct answers (out of 40)</th>
             <th className="pb-2 text-right font-medium">Band</th>
           </tr>
@@ -37,12 +37,12 @@ function TableCard({ title, note, rows }: { title: string; note: string; rows: B
           {rows.map((row) => (
             <tr
               key={row.band}
-              className="border-b border-slate-100 last:border-0 dark:border-slate-800"
+              className="border-b border-line last:border-0 dark:border-lineDark"
             >
-              <td className="py-1.5 text-slate-700 dark:text-slate-300">
+              <td className="py-1.5 text-ink dark:text-mutedDark">
                 {row.min === row.max ? row.min : `${row.min}–${row.max}`}
               </td>
-              <td className="py-1.5 text-right font-semibold text-slate-900 dark:text-white">
+              <td className="py-1.5 text-right font-semibold text-ink dark:text-inkDark">
                 {row.band.toFixed(1)}
               </td>
             </tr>
@@ -99,8 +99,8 @@ export default function CalculatorPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white">IELTS Score Calculator</h1>
-      <p className="mt-2 max-w-3xl text-slate-600 dark:text-slate-300">
+      <h1 className="text-2xl font-bold text-ink dark:text-inkDark">IELTS Score Calculator</h1>
+      <p className="mt-2 max-w-3xl text-muted dark:text-mutedDark">
         Turn your practice marks into band scores the way IELTS does it. Listening
         and Reading are counted out of 40 and converted with the official tables.
         Writing and Speaking are marked by an examiner, so you enter the band
@@ -110,11 +110,11 @@ export default function CalculatorPage() {
 
       {/* Calculator */}
       <section className="mt-8 grid gap-6 lg:grid-cols-2">
-        <article className="rounded-lg border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Your marks</h2>
+        <article className="rounded-2xl border border-line bg-surface p-6 dark:border-lineDark dark:bg-surfaceDark">
+          <h2 className="text-lg font-semibold text-ink dark:text-inkDark">Your marks</h2>
           <div className="mt-5 space-y-5">
             <div>
-              <label htmlFor="listening-raw" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="listening-raw" className="block text-sm font-medium text-ink dark:text-mutedDark">
                 Listening — correct answers out of 40
               </label>
               <input
@@ -124,7 +124,7 @@ export default function CalculatorPage() {
                 max={40}
                 value={listeningRaw}
                 onChange={(e) => setListeningRaw(clampRaw(Number(e.target.value)))}
-                className="mt-1 w-32 rounded-md border border-slate-300 px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-32 rounded-[10px] border border-line px-3 py-2 text-ink dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
               />
               <input
                 type="range"
@@ -137,7 +137,7 @@ export default function CalculatorPage() {
               />
             </div>
             <div>
-              <label htmlFor="reading-raw" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="reading-raw" className="block text-sm font-medium text-ink dark:text-mutedDark">
                 Reading — correct answers out of 40
               </label>
               <input
@@ -147,7 +147,7 @@ export default function CalculatorPage() {
                 max={40}
                 value={readingRaw}
                 onChange={(e) => setReadingRaw(clampRaw(Number(e.target.value)))}
-                className="mt-1 w-32 rounded-md border border-slate-300 px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-32 rounded-[10px] border border-line px-3 py-2 text-ink dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
               />
               <input
                 type="range"
@@ -165,10 +165,10 @@ export default function CalculatorPage() {
                     type="button"
                     onClick={() => setTrack(t)}
                     aria-pressed={track === t}
-                    className={`rounded-md px-4 py-2 text-sm font-semibold ${
+                    className={`rounded-[10px] px-4 py-2 text-sm font-semibold ${
                       track === t
-                        ? "bg-brand-600 text-white"
-                        : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                        ? "bg-accent text-white"
+                        : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
                     }`}
                   >
                     {t === "academic" ? "Academic" : "General Training"}
@@ -178,14 +178,14 @@ export default function CalculatorPage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="writing-band" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="writing-band" className="block text-sm font-medium text-ink dark:text-mutedDark">
                   Writing band
                 </label>
                 <select
                   id="writing-band"
                   value={writingBand}
                   onChange={(e) => setWritingBand(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-[10px] border border-line px-3 py-2 text-ink dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
                 >
                   {BAND_OPTIONS.map((b) => (
                     <option key={b} value={b}>
@@ -195,14 +195,14 @@ export default function CalculatorPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="speaking-band" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="speaking-band" className="block text-sm font-medium text-ink dark:text-mutedDark">
                   Speaking band
                 </label>
                 <select
                   id="speaking-band"
                   value={speakingBand}
                   onChange={(e) => setSpeakingBand(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-[10px] border border-line px-3 py-2 text-ink dark:border-lineDark dark:bg-sandDark dark:text-inkDark"
                 >
                   {BAND_OPTIONS.map((b) => (
                     <option key={b} value={b}>
@@ -215,37 +215,37 @@ export default function CalculatorPage() {
           </div>
         </article>
 
-        <article className="rounded-lg border border-brand-600/40 bg-brand-50 p-6 dark:border-brand-400/40 dark:bg-brand-950/40">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Your result</h2>
+        <article className="rounded-2xl border border-accent/40 bg-accent-tint p-6 dark:border-accent-light/40 dark:bg-accent-tintDark/40">
+          <h2 className="text-lg font-semibold text-ink dark:text-inkDark">Your result</h2>
           <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between border-b border-slate-200 pb-2 dark:border-slate-700">
-              <dt className="text-slate-600 dark:text-slate-300">Listening — {listeningRaw} / 40 correct</dt>
-              <dd className="font-semibold text-slate-900 dark:text-white">Band {result.l.toFixed(1)}</dd>
+            <div className="flex justify-between border-b border-line pb-2 dark:border-lineDark">
+              <dt className="text-muted dark:text-mutedDark">Listening — {listeningRaw} / 40 correct</dt>
+              <dd className="font-semibold text-ink dark:text-inkDark">Band {result.l.toFixed(1)}</dd>
             </div>
-            <div className="flex justify-between border-b border-slate-200 pb-2 dark:border-slate-700">
-              <dt className="text-slate-600 dark:text-slate-300">
+            <div className="flex justify-between border-b border-line pb-2 dark:border-lineDark">
+              <dt className="text-muted dark:text-mutedDark">
                 Reading ({track === "academic" ? "Academic" : "General Training"}) — {readingRaw} / 40 correct
               </dt>
-              <dd className="font-semibold text-slate-900 dark:text-white">Band {result.r.toFixed(1)}</dd>
+              <dd className="font-semibold text-ink dark:text-inkDark">Band {result.r.toFixed(1)}</dd>
             </div>
-            <div className="flex justify-between border-b border-slate-200 pb-2 dark:border-slate-700">
-              <dt className="text-slate-600 dark:text-slate-300">Writing</dt>
-              <dd className="font-semibold text-slate-900 dark:text-white">Band {result.w.toFixed(1)}</dd>
+            <div className="flex justify-between border-b border-line pb-2 dark:border-lineDark">
+              <dt className="text-muted dark:text-mutedDark">Writing</dt>
+              <dd className="font-semibold text-ink dark:text-inkDark">Band {result.w.toFixed(1)}</dd>
             </div>
-            <div className="flex justify-between border-b border-slate-200 pb-2 dark:border-slate-700">
-              <dt className="text-slate-600 dark:text-slate-300">Speaking</dt>
-              <dd className="font-semibold text-slate-900 dark:text-white">Band {result.s.toFixed(1)}</dd>
+            <div className="flex justify-between border-b border-line pb-2 dark:border-lineDark">
+              <dt className="text-muted dark:text-mutedDark">Speaking</dt>
+              <dd className="font-semibold text-ink dark:text-inkDark">Band {result.s.toFixed(1)}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-4 text-sm text-muted dark:text-mutedDark">
             Average: ({result.l.toFixed(1)} + {result.r.toFixed(1)} + {result.w.toFixed(1)} +{" "}
             {result.s.toFixed(1)}) ÷ 4 = {Number(result.average.toFixed(3))}
           </p>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{roundingNote}</p>
-          <p className="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">
+          <p className="mt-1 text-sm text-muted dark:text-mutedDark">{roundingNote}</p>
+          <p className="mt-4 text-3xl font-extrabold text-ink dark:text-inkDark">
             Overall Band {result.overall.toFixed(1)}
           </p>
-          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-xs leading-relaxed text-muted dark:text-mutedDark">
             This is an estimate from your practice marks. In the real test the
             exact raw-score boundaries can move by a mark between test versions,
             and Writing and Speaking are marked by a human examiner — so treat
@@ -256,8 +256,8 @@ export default function CalculatorPage() {
 
       {/* What do I need? */}
       <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">What do I need for my target band?</h2>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300">
+        <h2 className="text-xl font-bold text-ink dark:text-inkDark">What do I need for my target band?</h2>
+        <p className="mt-2 max-w-3xl text-sm text-muted dark:text-mutedDark">
           Pick a target band to see how many correct answers it takes in
           Listening and Reading. Writing and Speaking have no raw score — an
           examiner gives the band — so they are not listed here.
@@ -269,10 +269,10 @@ export default function CalculatorPage() {
               type="button"
               onClick={() => setTargetBand(b)}
               aria-pressed={targetBand === b}
-              className={`rounded-md px-3 py-2 text-sm font-semibold ${
+              className={`rounded-[10px] px-3 py-2 text-sm font-semibold ${
                 targetBand === b
-                  ? "bg-brand-600 text-white"
-                  : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                  ? "bg-accent text-white"
+                  : "border border-line text-ink hover:bg-sand dark:border-lineDark dark:text-inkDark dark:hover:bg-sandDark"
               }`}
             >
               {b}
@@ -280,26 +280,26 @@ export default function CalculatorPage() {
           ))}
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Listening (both tests)</p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Listening (both tests)</p>
+            <p className="mt-1 text-lg font-bold text-ink dark:text-inkDark">
               {needed.listening === null ? "—" : `${needed.listening} / 40 correct`}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Reading — Academic</p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Reading — Academic</p>
+            <p className="mt-1 text-lg font-bold text-ink dark:text-inkDark">
               {needed.academic === null ? "—" : `${needed.academic} / 40 correct`}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Reading — General Training</p>
-            <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark">
+            <p className="text-sm text-muted dark:text-mutedDark">Reading — General Training</p>
+            <p className="mt-1 text-lg font-bold text-ink dark:text-inkDark">
               {needed.general === null ? "—" : `${needed.general} / 40 correct`}
             </p>
           </div>
         </div>
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-muted dark:text-mutedDark">
           These are the lowest marks in each published table for Band {targetBand}.
           General Training Reading needs more correct answers for the same band
           because its texts are shorter and less complex.
@@ -308,20 +308,20 @@ export default function CalculatorPage() {
 
       {/* How each module is scored */}
       <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">How your score is calculated</h2>
+        <h2 className="text-xl font-bold text-ink dark:text-inkDark">How your score is calculated</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <article className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="font-semibold text-slate-900 dark:text-white">Listening — 40 questions, 30 minutes + 10 to transfer answers</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <h3 className="font-semibold text-ink dark:text-inkDark">Listening — 40 questions, 30 minutes + 10 to transfer answers</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               One mark per correct answer, no negative marking — a wrong answer
               costs the same as a blank one. Your total out of 40 is converted
               to a band with the table below. The same table is used for
               Academic and General Training.
             </p>
           </article>
-          <article className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="font-semibold text-slate-900 dark:text-white">Reading — 40 questions, 60 minutes</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <h3 className="font-semibold text-ink dark:text-inkDark">Reading — 40 questions, 60 minutes</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               One mark per correct answer, no negative marking. Academic and
               General Training use different tables: General Training needs
               more correct answers for the same band. For example, 30 correct
@@ -329,9 +329,9 @@ export default function CalculatorPage() {
               Training.
             </p>
           </article>
-          <article className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="font-semibold text-slate-900 dark:text-white">Writing — 2 tasks, 60 minutes</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <h3 className="font-semibold text-ink dark:text-inkDark">Writing — 2 tasks, 60 minutes</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               A certificated examiner marks each task against four criteria —
               Task Achievement (Task 1) or Task Response (Task 2), Coherence
               and Cohesion, Lexical Resource, and Grammatical Range and
@@ -340,9 +340,9 @@ export default function CalculatorPage() {
               band. Task 1 needs at least 150 words, Task 2 at least 250.
             </p>
           </article>
-          <article className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-            <h3 className="font-semibold text-slate-900 dark:text-white">Speaking — 3 parts, 11–14 minutes</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <article className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+            <h3 className="font-semibold text-ink dark:text-inkDark">Speaking — 3 parts, 11–14 minutes</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
               A certificated examiner marks four criteria — Fluency and
               Coherence, Lexical Resource, Grammatical Range and Accuracy, and
               Pronunciation — each worth 25%. Your Speaking band is the average
@@ -350,9 +350,9 @@ export default function CalculatorPage() {
             </p>
           </article>
         </div>
-        <article className="mt-4 rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="font-semibold text-slate-900 dark:text-white">Overall band — the average, rounded the official way</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <article className="mt-4 rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+          <h3 className="font-semibold text-ink dark:text-inkDark">Overall band — the average, rounded the official way</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-mutedDark">
             Your overall band is the average of your four module bands, rounded
             to the nearest half band. An average ending in .25 rounds up to the
             next half band, and one ending in .75 rounds up to the next whole
@@ -367,8 +367,8 @@ export default function CalculatorPage() {
 
       {/* Conversion tables */}
       <section className="mt-10">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Raw-score to band tables</h2>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300">
+        <h2 className="text-xl font-bold text-ink dark:text-inkDark">Raw-score to band tables</h2>
+        <p className="mt-2 max-w-3xl text-sm text-muted dark:text-mutedDark">
           These are the published average tables. IELTS adjusts the exact
           boundaries slightly between test versions to keep every version
           equally difficult, so a practice band is accurate to about half a
@@ -393,7 +393,7 @@ export default function CalculatorPage() {
         </div>
       </section>
 
-      <p className="mt-10 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+      <p className="mt-10 text-xs leading-relaxed text-muted dark:text-mutedDark">
         Sources: IDP IELTS, “IELTS band scores — How they are calculated”
         (ielts.idp.com/nepal/results/scores); British Council, “How is IELTS
         assessed?” (takeielts.britishcouncil.org/results/how-is-ielts-assessed);

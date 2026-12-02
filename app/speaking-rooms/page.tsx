@@ -130,17 +130,6 @@ function readMyRooms(): MyRoom[] {
   }
 }
 
-const primaryBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-accent px-5 py-3 text-base font-semibold text-white transition-colors duration-200 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 active:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-light dark:text-[#042F2E] dark:hover:bg-accent-lightHover";
-const secondaryBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-line bg-transparent px-4 py-3 text-base font-semibold text-accent transition-colors duration-200 hover:bg-accent-tint focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-lineDark dark:text-accent-light dark:hover:bg-accent-tintDark";
-const ghostBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-3 py-3 text-base font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 dark:text-accent-light";
-const dangerBtn =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-errBorder bg-transparent px-4 py-3 text-base font-semibold text-errText transition-colors duration-200 hover:bg-errBg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring focus-visible:ring-offset-2 dark:border-errBorderDark dark:text-errTextDark dark:hover:bg-errBgDark";
-const inputCls =
-  "mt-1 block w-full min-h-[48px] rounded-[10px] border-[1.5px] border-line bg-surface px-4 py-3 text-base text-ink focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent-ring dark:border-lineDark dark:bg-surfaceDark dark:text-inkDark";
-const labelCls = "block text-sm font-medium text-ink dark:text-inkDark";
 
 function LevelChip({ level }: { level: RoomLevel }) {
   const styles: Record<RoomLevel, string> = {
@@ -371,7 +360,7 @@ export default function SpeakingRoomsPage() {
                   Hello, <strong>{profile.name}</strong> — your level is{" "}
                   <strong>{profile.level}</strong>.
                 </p>
-                <button type="button" onClick={() => setEditingProfile(true)} className={ghostBtn}>
+                <button type="button" onClick={() => setEditingProfile(true)} className="btn-ghost">
                   Edit
                 </button>
               </div>
@@ -387,7 +376,7 @@ export default function SpeakingRoomsPage() {
                 </p>
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end">
                   <div className="flex-1">
-                    <label htmlFor="profile-name" className={labelCls}>
+                    <label htmlFor="profile-name" className="label">
                       Your name
                     </label>
                     <input
@@ -399,7 +388,7 @@ export default function SpeakingRoomsPage() {
                       maxLength={40}
                       aria-invalid={profileError ? true : undefined}
                       aria-describedby={profileError ? "profile-name-error" : undefined}
-                      className={inputCls}
+                      className="input"
                     />
                     {profileError && (
                       <p id="profile-name-error" className="mt-1 flex items-center gap-1 text-sm text-errText dark:text-errTextDark">
@@ -409,7 +398,7 @@ export default function SpeakingRoomsPage() {
                     )}
                   </div>
                   <div>
-                    <label htmlFor="profile-level" className={labelCls}>
+                    <label htmlFor="profile-level" className="label">
                       Your level
                     </label>
                     <select
@@ -418,7 +407,7 @@ export default function SpeakingRoomsPage() {
                       onChange={(event) =>
                         setProfileLevel(event.target.value as RoomLevel)
                       }
-                      className={inputCls}
+                      className="input"
                     >
                       {LEVELS.map((level) => (
                         <option key={level} value={level}>
@@ -427,7 +416,7 @@ export default function SpeakingRoomsPage() {
                       ))}
                     </select>
                   </div>
-                  <button type="submit" className={primaryBtn}>
+                  <button type="submit" className="btn-primary">
                     Save
                   </button>
                 </div>
@@ -479,7 +468,7 @@ export default function SpeakingRoomsPage() {
                 <p className="mt-2 flex-1 text-sm leading-5 text-muted dark:text-mutedDark">
                   {room.description}
                 </p>
-                <Link href={`/speaking-rooms/${room.slug}`} className={`${primaryBtn} mt-4 w-full min-h-[48px]`}>
+                <Link href={`/speaking-rooms/${room.slug}`} className={`btn-primary mt-4 w-full min-h-[48px]`}>
                   Join room
                 </Link>
               </article>
@@ -530,7 +519,7 @@ export default function SpeakingRoomsPage() {
               1. Name
             </h3>
             <div className="mt-3">
-              <label htmlFor="room-name" className={labelCls}>
+              <label htmlFor="room-name" className="label">
                 Room name
               </label>
               <input
@@ -542,7 +531,7 @@ export default function SpeakingRoomsPage() {
                 maxLength={60}
                 aria-invalid={formError ? true : undefined}
                 aria-describedby={formError ? "room-name-error" : "slug-preview"}
-                className={inputCls}
+                className="input"
               />
               <p id="slug-preview" className="mt-1 text-sm leading-5 text-muted dark:text-mutedDark">
                 {slugPreview
@@ -556,14 +545,14 @@ export default function SpeakingRoomsPage() {
             </h3>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="room-topic" className={labelCls}>
+                <label htmlFor="room-topic" className="label">
                   Topic
                 </label>
                 <select
                   id="room-topic"
                   value={roomTopic}
                   onChange={(event) => setRoomTopic(event.target.value)}
-                  className={inputCls}
+                  className="input"
                 >
                   {DAILY_TOPICS.map((topic) => (
                     <option key={topic.title} value={topic.title}>
@@ -573,7 +562,7 @@ export default function SpeakingRoomsPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="room-level" className={labelCls}>
+                <label htmlFor="room-level" className="label">
                   Level
                 </label>
                 <select
@@ -582,7 +571,7 @@ export default function SpeakingRoomsPage() {
                   onChange={(event) =>
                     setRoomLevel(event.target.value as RoomLevel)
                   }
-                  className={inputCls}
+                  className="input"
                 >
                   {LEVELS.map((level) => (
                     <option key={level} value={level}>
@@ -647,7 +636,7 @@ export default function SpeakingRoomsPage() {
                 {formError}
               </p>
             )}
-            <button type="submit" className={`${primaryBtn} mt-6 w-full min-h-[48px] sm:w-auto`}>
+            <button type="submit" className={`btn-primary mt-6 w-full min-h-[48px] sm:w-auto`}>
               Create room
             </button>
           </form>
@@ -683,7 +672,7 @@ export default function SpeakingRoomsPage() {
                   onClick={() =>
                     handleCopy(roomUrl(createdRoom.slug), `created-${createdRoom.slug}`)
                   }
-                  className={secondaryBtn}
+                  className="btn-secondary"
                 >
                   {copied === `created-${createdRoom.slug}` ? (
                     <Check className="h-[18px] w-[18px]" aria-hidden />
@@ -694,7 +683,7 @@ export default function SpeakingRoomsPage() {
                 </button>
                 <Link
                   href={`/speaking-rooms/${createdRoom.slug}`}
-                  className={`${primaryBtn} min-h-[48px]`}
+                  className={`btn-primary min-h-[48px]`}
                 >
                   Join my room
                 </Link>
@@ -741,13 +730,13 @@ export default function SpeakingRoomsPage() {
                         </p>
                       )}
                     </div>
-                    <Link href={`/speaking-rooms/${room.slug}`} className={primaryBtn}>
+                    <Link href={`/speaking-rooms/${room.slug}`} className="btn-primary">
                       Join
                     </Link>
                     <button
                       type="button"
                       onClick={() => handleCopy(roomUrl(room.slug), `my-${room.slug}`)}
-                      className={secondaryBtn}
+                      className="btn-secondary"
                     >
                       {copied === `my-${room.slug}` ? (
                         <Check className="h-[18px] w-[18px]" aria-hidden />
@@ -760,7 +749,7 @@ export default function SpeakingRoomsPage() {
                       type="button"
                       onClick={() => setConfirmDelete(room.slug)}
                       aria-label={`Delete room ${room.name}`}
-                      className={dangerBtn}
+                      className="btn-danger"
                     >
                       <Trash2 className="h-[18px] w-[18px]" aria-hidden />
                       Delete

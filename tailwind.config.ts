@@ -63,6 +63,20 @@ const config: Config = {
         chipTerraText: "#9A3412",
         chipTerraTextDark: "#FDBA74",
         chipTerraBg: "#FFF7ED",
+        // Secondary warm accent — terracotta, used sparingly (eyebrows,
+        // one icon tile, "today" markers). Never a gradient.
+        terra: {
+          DEFAULT: "#C2410C",
+          hover: "#9A3412",
+          light: "#FDBA74",
+          tint: "#FFF7ED",
+          tintDark: "#431407",
+          ring: "#EA580C",
+        },
+        // Deep classroom green for the footer and final call-to-action band.
+        chalk: "#14302D",
+        chalkText: "#E9F2F0",
+        chalkMuted: "#A8BFB9",
       },
       fontFamily: {
         display: ["var(--font-nunito)", "ui-sans-serif", "system-ui", "sans-serif"],
