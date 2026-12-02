@@ -4,6 +4,7 @@ import {
   BookOpen,
   PenLine,
   Mic,
+  Bot,
   CheckCircle2,
   BarChart3,
   Sparkles,
@@ -124,6 +125,31 @@ export default function HomePage() {
               </Link>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* AI Speaking Partner */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="card-sand flex flex-col gap-6 sm:flex-row sm:items-center">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-tint text-accent dark:bg-accent-tintDark dark:text-accent-light">
+            <Bot className="h-7 w-7" aria-hidden />
+          </span>
+          <div className="flex-1">
+            <h2 className="text-2xl font-extrabold">
+              Talk with an AI speaking partner
+            </h2>
+            <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
+              No one in the speaking rooms right now? Practise out loud with
+              an AI examiner that talks back by voice — Parts 1, 2 and 3, with
+              band feedback at the end. Free, no sign-in.
+            </p>
+          </div>
+          <Link
+            href="/ai-speaking-partner"
+            className="btn-primary min-h-[52px] shrink-0 px-7 text-base"
+          >
+            Start talking with AI <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 

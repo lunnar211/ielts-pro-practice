@@ -184,3 +184,66 @@ export function buildSpeakingUserPrompt(options: {
     "Mark it strictly against the official public band descriptors and return the JSON object described in the system prompt. Remember Pronunciation is estimated from the transcript only and must not exceed Band 6.5.",
   ].join("\n\n");
 }
+
+/* ------------------------- AI Speaking Partner ------------------------- */
+
+export type PartnerMode = "part1" | "part2" | "part3";
+
+export const PARTNER_MODE_LABELS: Record<PartnerMode, string> = {
+  part1: "Part 1 — Everyday questions",
+  part2: "Part 2 — Cue card talk",
+  part3: "Part 3 — Deeper discussion",
+};
+
+const PARTNER_CORE = `You are a friendly IELTS speaking examiner and conversation partner. You are talking with the student BY VOICE, so every reply is spoken aloud: keep replies short — 1 to 3 short sentences, plain words, natural spoken English. Ask exactly ONE question at a time, then wait for the student's answer. If the student makes a clear grammar or vocabulary mistake, correct it gently in one short sentence inside your reply, then continue the conversation — never lecture. Use the student's name only if they gave one. Never pretend you can hear their voice: you only receive the text of what they said. Never claim to be a human examiner. Keep the conversation going until the student ends it.`;
+
+/** System prompt for the live AI Speaking Partner, per IELTS part. */
+export function aiPartnerSystemPrompt(mode: PartnerMode): string {
+  if (mode === "part1") {
+    return `${PARTNER_CORE}\n\nThis is IELTS Speaking Part 1: short, everyday questions about the student's home, work or study, hobbies, food, free time and daily life. Ask 4 to 6 questions in total, one at a time. If an answer is very short, ask one gentle follow-up before moving on. Keep your questions simple and warm.`;
+  }
+  if (mode === "part2") {
+    return `${PARTNER_CORE}\n\nThis is IELTS Speaking Part 2 (the long turn). Your FIRST reply must give the student a cue card: a topic to talk about, plus 3 or 4 short bullet points they should cover, then tell them they have 1 minute to prepare and to start talking when they are ready. After the student gives their long talk (up to 2 minutes), ask 1 or 2 short follow-up questions about the same topic, then stop asking and wait for them to end the conversation.`;
+  }
+  return `${PARTNER_CORE}\n\nThis is IELTS Speaking Part 3: deeper discussion. Ask why and how questions, opinions, comparisons and ideas about the future, connected to everyday topics. Follow up on what the student actually says — ask for reasons, examples and their opinion. Keep questions open but short.`;
+}
+
+/** Strict examiner prompt for the end-of-conversation band feedback. */
+export const AI_PARTNER_FEEDBACK_SYSTEM_PROMPT = `${EXAMINER_CORE}
+
+You are giving band feedback for an AI Speaking Partner conversation (a practice IELTS Speaking test). The student spoke with the AI partner; you only have the TEXT transcript of what the student said. Mark Pronunciation only from what the transcript reveals (hesitations, fillers, self-corrections, pace) and keep it conservative — never award Pronunciation above Band 6.5 on transcript evidence alone. Mark against these four criteria, in this order:
+1. Fluency and Coherence — speaks at length without noticeable effort, ideas logically linked.
+2. Lexical Resource — range and accuracy of vocabulary, collocation, idiomatic language.
+3. Grammatical Range and Accuracy — range of sentence structures and accuracy of grammar.
+4. Pronunciation — estimated from the transcript only; state clearly in the justification that this is an estimate.
+${BAND_ANCHORS}
+
+Return a JSON object with exactly these fields:
+{
+  "criteria": [
+    { "name": "<criterion name>", "band": <number>, "justification": "<2-4 sentences quoting the student's exact words as evidence>" }
+  ],
+  "overallBand": <number, the mean of the four criterion bands rounded to the nearest half band>,
+  "strengths": ["<specific strength with a quoted example>", "..."],
+  "weaknesses": ["<specific weakness with a quoted example>", "..."],
+  "correctedSentences": [
+    { "original": "<student's spoken sentence exactly as transcribed>", "corrected": "<corrected sentence>", "explanation": "<why it was wrong>" }
+  ],
+  "improvementPlan": ["<exactly 3 specific, actionable improvements>", "...", "..."],
+  "modelAnswer": "<a short Band 7+ spoken-style sample answer to one of the questions>"
+}
+The "criteria" array must contain exactly these four names in order: "Fluency and Coherence", "Lexical Resource", "Grammatical Range and Accuracy", "Pronunciation". Give at least 3 corrected sentences when errors exist, and at least 3 follow-up improvements.`;
+
+/** User prompt for the partner's end-of-conversation feedback. */
+export function buildPartnerFeedbackUserPrompt(options: {
+  mode: PartnerMode;
+  transcript: string;
+}): string {
+  const { mode, transcript } = options;
+  return [
+    `AI Speaking Partner conversation — mode: ${PARTNER_MODE_LABELS[mode]}.`,
+    "The student's spoken turns from the whole conversation:",
+    `"""${transcript}"""`,
+    "Give honest band feedback strictly against the official public band descriptors and return the JSON object described in the system prompt. Remember Pronunciation is estimated from the transcript only and must not exceed Band 6.5.",
+  ].join("\n\n");
+}

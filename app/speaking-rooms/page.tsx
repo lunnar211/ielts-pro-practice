@@ -305,6 +305,18 @@ export default function SpeakingRoomsPage() {
             at 6 PM Nepal time.
           </p>
         </div>
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-line bg-sand p-4 dark:border-lineDark dark:bg-sandDark sm:flex-row sm:items-center">
+          <p className="flex-1 text-base leading-6">
+            No one in the rooms right now? Talk with the AI speaking partner
+            instead — it talks back by voice, any time.
+          </p>
+          <Link
+            href="/ai-speaking-partner"
+            className="btn-primary shrink-0"
+          >
+            Talk with AI
+          </Link>
+        </div>
 
         {/* 2. How it works — compact 3-step strip */}
         <section aria-label="How it works" className="mt-12">

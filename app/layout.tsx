@@ -32,6 +32,7 @@ const FOOTER_LINKS = [
   { href: "/practice", label: "Practice" },
   { href: "/dictionary", label: "Dictionary" },
   { href: "/speaking-rooms", label: "Speaking Rooms" },
+  { href: "/ai-speaking-partner", label: "AI Speaking Partner" },
   { href: "/calculator", label: "Calculator" },
   { href: "/band-descriptors", label: "Band Guide" },
   { href: "/dashboard", label: "Dashboard" },

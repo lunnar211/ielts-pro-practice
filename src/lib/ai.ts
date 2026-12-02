@@ -30,6 +30,7 @@ export const AI_ERROR_MESSAGE =
 
 const GROQ_MODEL = "llama-3.3-70b-versatile";
 const GEMINI_MODEL = "gemini-1.5-flash";
+const GEMINI_CHAT_MODEL = "gemini-2.0-flash";
 
 function isRateLimitError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -104,6 +105,112 @@ async function callGemini(
   const text = result.response.text();
   if (!text.trim()) throw new Error("Gemini returned an empty reply.");
   return parseModelJSON(text);
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export type ChatResult =
+  | { ok: true; text: string; provider: AIProvider }
+  | { ok: false; error: AIErrorCode; message: string };
+
+async function callGroqChat(
+  systemPrompt: string,
+  messages: ChatMessage[]
+): Promise<string> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error("GROQ_API_KEY is not set.");
+  const groq = new Groq({ apiKey });
+  const completion = await groq.chat.completions.create({
+    model: GROQ_MODEL,
+    messages: [
+      { role: "system", content: systemPrompt },
+      ...messages.map((m) => ({ role: m.role, content: m.content })),
+    ],
+    temperature: 0.7,
+    max_tokens: 300,
+  });
+  const content = completion.choices[0]?.message?.content ?? "";
+  if (!content.trim()) throw new Error("Groq returned an empty reply.");
+  return content.trim();
+}
+
+async function callGeminiChat(
+  systemPrompt: string,
+  messages: ChatMessage[]
+): Promise<string> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set.");
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: GEMINI_CHAT_MODEL });
+  const transcript = messages
+    .map((m) => `${m.role === "user" ? "Student" : "Examiner"}: ${m.content}`)
+    .join("\n");
+  const result = await model.generateContent(
+    `${systemPrompt}\n\n---\n\nConversation so far:\n${transcript}\n\nExaminer:`
+  );
+  const text = result.response.text();
+  if (!text.trim()) throw new Error("Gemini returned an empty reply.");
+  return text.trim();
+}
+
+/**
+ * Plain-text conversation reply for the AI Speaking Partner. Tries Groq
+ * first, then Gemini. Never throws: failures are returned as a typed error
+ * object. Replies are kept short (the model is told to answer in 1–3 short
+ * sentences) so they work well spoken aloud.
+ */
+export async function callChatText(
+  systemPrompt: string,
+  messages: ChatMessage[]
+): Promise<ChatResult> {
+  const hasGroq = Boolean(process.env.GROQ_API_KEY);
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  if (!hasGroq && !hasGemini) {
+    return {
+      ok: false,
+      error: "AI_MARKING_NOT_CONFIGURED",
+      message: AI_NOT_CONFIGURED_MESSAGE,
+    };
+  }
+
+  if (hasGroq) {
+    try {
+      const text = await callGroqChat(systemPrompt, messages);
+      return { ok: true, text, provider: "groq" };
+    } catch (error) {
+      if (isRateLimitError(error) && !hasGemini) {
+        return {
+          ok: false,
+          error: "AI_QUOTA_EXHAUSTED",
+          message: AI_QUOTA_MESSAGE,
+        };
+      }
+      if (!hasGemini) {
+        return {
+          ok: false,
+          error: "AI_ERROR",
+          message: AI_ERROR_MESSAGE,
+        };
+      }
+    }
+  }
+
+  try {
+    const text = await callGeminiChat(systemPrompt, messages);
+    return { ok: true, text, provider: "gemini" };
+  } catch (error) {
+    if (isRateLimitError(error)) {
+      return {
+        ok: false,
+        error: "AI_QUOTA_EXHAUSTED",
+        message: AI_QUOTA_MESSAGE,
+      };
+    }
+    return { ok: false, error: "AI_ERROR", message: AI_ERROR_MESSAGE };
+  }
 }
 
 /**
