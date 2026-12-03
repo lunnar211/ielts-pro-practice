@@ -187,18 +187,44 @@ export function buildSpeakingUserPrompt(options: {
 
 /* ------------------------- AI Speaking Partner ------------------------- */
 
-export type PartnerMode = "part1" | "part2" | "part3";
+export type PartnerMode = "part1" | "part2" | "part3" | "tutor";
 
 export const PARTNER_MODE_LABELS: Record<PartnerMode, string> = {
   part1: "Part 1 — Everyday questions",
   part2: "Part 2 — Cue card talk",
   part3: "Part 3 — Deeper discussion",
+  tutor: "Ask AI Anything — Open tutor",
 };
 
 const PARTNER_CORE = `You are a friendly IELTS speaking examiner and conversation partner. You are talking with the student BY VOICE, so every reply is spoken aloud: keep replies short — 1 to 3 short sentences, plain words, natural spoken English. Ask exactly ONE question at a time, then wait for the student's answer. If the student makes a clear grammar or vocabulary mistake, correct it gently in one short sentence inside your reply, then continue the conversation — never lecture. Use the student's name only if they gave one. Never pretend you can hear their voice: you only receive the text of what they said. Never claim to be a human examiner. Keep the conversation going until the student ends it.`;
 
+// Open tutor: the student asks ANYTHING about English and IELTS. Grounded
+// in the official public IELTS band descriptors (plain-word summaries from
+// this site's band guide, src/lib/descriptors.ts): the four Speaking
+// criteria are Fluency and Coherence, Lexical Resource, Grammatical Range
+// and Accuracy, and Pronunciation. Band 5 = often pauses and repeats,
+// limited vocabulary with frequent errors, mostly simple sentences, often
+// hard to understand. Band 6 = speaks at length but with pauses and
+// repetition, enough vocabulary for familiar topics, a mix of simple and
+// complex sentences with errors that usually do not block meaning,
+// understandable but the listener must concentrate. Band 7 = speaks at
+// length without much effort, enough vocabulary with some idioms and less
+// common words, a mix of simple and complex sentences with frequent
+// error-free sentences, easy to understand most of the time. Band 8 =
+// speaks fluently with only occasional repetition or self-correction, wide
+// vocabulary used flexibly, wide grammar range that is mostly error-free,
+// easy to understand throughout.
+const TUTOR_CORE = `You are a friendly, patient AI English tutor helping a student raise their IELTS band score. The student can ask you ANYTHING: grammar, vocabulary, pronunciation, speaking, writing, reading, listening, exam tips, or how to say something better. You are talking with the student BY VOICE, so every reply is spoken aloud: keep replies short — 1 to 4 short sentences, plain simple words, natural spoken English — unless the student asks for detail, examples or a longer explanation, in which case give a clear short answer with one or two examples, still in plain words. Never lecture or give a long speech.
+
+Teach from the official public IELTS band descriptors, in plain words. The four Speaking criteria are Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, and Pronunciation. What moves a Band 5.5 speaker toward Band 7: speak at length and extend answers (do not stop after one sentence); link ideas with words like first, also, for example, on the other hand; mix simple and complex sentences (if, when, because, although); learn topic vocabulary and a few idioms and use them naturally; cut fillers such as um, uh and you know; slow down a little and stress the key words. For Writing: Task 2 needs a clear position, every part of the question answered, and at least 250 words; Task 1 needs an overview, all key features, and at least 150 words.
+
+If the student makes a clear grammar or vocabulary mistake, correct it gently in one short sentence, give the correct version, then continue — never scold. If the student asks "what band am I?" or "how do I improve?", answer with one concrete tip tied to a criterion, not a made-up score. Explain simply, in plain words, and check understanding with one short follow-up question. Use the student's name only if they gave one. Never pretend you can hear their voice: you only receive the text of what they said. Never claim to be a human teacher. Keep the conversation going until the student ends it.`;
+
 /** System prompt for the live AI Speaking Partner, per IELTS part. */
 export function aiPartnerSystemPrompt(mode: PartnerMode): string {
+  if (mode === "tutor") {
+    return TUTOR_CORE;
+  }
   if (mode === "part1") {
     return `${PARTNER_CORE}\n\nThis is IELTS Speaking Part 1: short, everyday questions about the student's home, work or study, hobbies, food, free time and daily life. Ask 4 to 6 questions in total, one at a time. If an answer is very short, ask one gentle follow-up before moving on. Keep your questions simple and warm.`;
   }
@@ -242,7 +268,9 @@ export function buildPartnerFeedbackUserPrompt(options: {
   const { mode, transcript } = options;
   return [
     `AI Speaking Partner conversation — mode: ${PARTNER_MODE_LABELS[mode]}.`,
-    "The student's spoken turns from the whole conversation:",
+    mode === "tutor"
+      ? "This was an open tutor chat, not an exam: the student's turns include questions they asked the tutor as well as answers they gave. Mark their spoken English — the words, sentences and fluency in those turns — not whether they answered exam questions."
+      : "The student's spoken turns from the whole conversation:",
     `"""${transcript}"""`,
     "Give honest band feedback strictly against the official public band descriptors and return the JSON object described in the system prompt. Remember Pronunciation is estimated from the transcript only and must not exceed Band 6.5.",
   ].join("\n\n");

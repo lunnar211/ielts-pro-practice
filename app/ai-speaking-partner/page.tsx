@@ -107,6 +107,12 @@ const MODES: {
     description:
       "Why and how questions, opinions and comparisons. Good for Band 7 and above.",
   },
+  {
+    mode: "tutor",
+    title: "Ask AI Anything — Open tutor",
+    description:
+      "Ask anything — grammar, words, writing, speaking tips. A friendly tutor that corrects you gently and helps your band score grow.",
+  },
 ];
 
 function formatTime(totalSeconds: number): string {
@@ -447,7 +453,9 @@ export default function AiSpeakingPartnerPage() {
       <p className="mt-3 max-w-[65ch] leading-7 text-muted dark:text-mutedDark">
         Talk out loud, like a real IELTS Speaking test. The AI asks the
         questions and talks back by voice — just like ChatGPT voice mode or
-        Gemini Live. No sign-in, no payment. Your microphone only turns on
+        Gemini Live. Or pick Ask AI Anything and ask your own questions:
+        grammar, words, writing, speaking tips — anything that helps your
+        band score grow. No sign-in, no payment. Your microphone only turns on
         when you tap the button, and only the words you say (as text) are sent
         to the AI — no audio is recorded or sent.
       </p>
@@ -508,9 +516,9 @@ export default function AiSpeakingPartnerPage() {
       {phase === "pick" && !notConfigured && (
         <section className="mt-8" aria-label="Choose a speaking part">
           <h2 className="font-display text-2xl font-extrabold">
-            Choose a part to practise
+            Choose how to practise
           </h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {MODES.map((item) => (
               <article key={item.mode} className="card flex flex-col">
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-tint text-accent dark:bg-accent-tintDark dark:text-accent-light">
@@ -871,8 +879,9 @@ export default function AiSpeakingPartnerPage() {
         </h2>
         <ul className="mt-3 list-disc space-y-2 pl-6 leading-7 text-muted dark:text-mutedDark">
           <li>
-            Pick Part 1, Part 2 or Part 3, then tap the big microphone and
-            talk — the AI partner listens and talks back by voice.
+            Pick Part 1, Part 2, Part 3 or Ask AI Anything, then tap the big
+            microphone and talk — the AI partner listens and talks back by
+            voice.
           </li>
           <li>
             Your voice never leaves your device: the browser turns your speech

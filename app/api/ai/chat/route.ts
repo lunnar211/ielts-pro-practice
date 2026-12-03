@@ -24,7 +24,7 @@ const DISCLAIMER = "AI estimate for practice only, not an official IELTS result"
 const PRONUNCIATION_NOTE =
   "Pronunciation is estimated from the transcript (hesitations, fillers, pace) and is the least reliable AI estimate — a human examiner listens to your actual voice.";
 
-const MODES: PartnerMode[] = ["part1", "part2", "part3"];
+const MODES: PartnerMode[] = ["part1", "part2", "part3", "tutor"];
 
 function clientIp(request: NextRequest): string {
   return (
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "INVALID_REQUEST",
-        message: "Choose Part 1, Part 2 or Part 3 to start talking.",
+        message: "Choose Part 1, Part 2, Part 3 or Ask AI Anything to start talking.",
       },
       { status: 400 }
     );
@@ -194,7 +194,9 @@ export async function POST(request: NextRequest) {
           content:
             partnerMode === "part2"
               ? "Hello. Please give me my Part 2 cue card now."
-              : "Hello. Please start the conversation with your first question.",
+              : partnerMode === "tutor"
+                ? "Hello. Please introduce yourself as my AI tutor and ask what I would like to learn today."
+                : "Hello. Please start the conversation with your first question.",
         },
       ];
     } else {
