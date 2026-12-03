@@ -32,7 +32,7 @@ export const AI_ERROR_MESSAGE =
 export const POLLINATIONS_BUSY_MESSAGE =
   "The free backup AI is busy right now — please wait about a minute and try again.";
 
-const GROQ_MODEL = "openai/gpt-oss-20b";
+const GROQ_MODEL = "openai/gpt-oss-120b";
 const GEMINI_MODEL = "gemini-3.8-flash";
 const GEMINI_CHAT_MODEL = "gemini-3.8-flash";
 
