@@ -19,44 +19,6 @@ import {
   type PartnerMode,
 } from "@/lib/prompts";
 
-/* Minimal Web Speech API types — TypeScript has no built-in types for
-   SpeechRecognition (it is still a draft API in most browsers). */
-interface SpeechRecognitionResultItem {
-  transcript: string;
-  isFinal: boolean;
-}
-interface SpeechRecognitionResult {
-  [index: number]: SpeechRecognitionResultItem;
-  length: number;
-  isFinal: boolean;
-}
-interface SpeechRecognitionEventLike {
-  results: SpeechRecognitionResult[];
-  resultIndex: number;
-}
-interface SpeechRecognitionErrorEventLike {
-  error: string;
-}
-interface SpeechRecognitionInstance {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-  onend: (() => void) | null;
-}
-type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
-
-declare global {
-  interface Window {
-    SpeechRecognition?: SpeechRecognitionCtor;
-    webkitSpeechRecognition?: SpeechRecognitionCtor;
-  }
-}
-
 interface ChatMsg {
   role: "user" | "assistant";
   text: string;
@@ -115,6 +77,13 @@ const MODES: {
   },
 ];
 
+/* Live-talk tuning. */
+const SILENCE_MS = 1800; // stop a turn after ~1.8s of quiet
+const SILENCE_RMS = 0.02; // speech is far louder than room noise
+const MAX_TURN_MS = 60_000; // hard cap on one spoken turn
+const MIN_TURN_MS = 700; // ignore accidental sub-second blips
+const MIN_AUDIO_BYTES = 1000;
+
 function formatTime(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
@@ -126,7 +95,7 @@ export default function AiSpeakingPartnerPage() {
   const [phase, setPhase] = useState<"pick" | "chatting" | "feedback">("pick");
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [listening, setListening] = useState(false);
-  const [interim, setInterim] = useState("");
+  const [liveActive, setLiveActive] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -143,14 +112,47 @@ export default function AiSpeakingPartnerPage() {
   );
   const [secondsLeft, setSecondsLeft] = useState(60);
 
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const finalSentRef = useRef(false);
+  /* Live-talk engine (getUserMedia + MediaRecorder + Whisper). The old
+     Web Speech API path is gone on purpose: iOS Safari and Chrome on iOS
+     do not have SpeechRecognition at all, so the microphone could never
+     work on the user's iPhone. MediaRecorder works on iPhone, Android
+     and desktop, and the audio is turned into text by the existing
+     /api/ai/transcribe endpoint (Groq Whisper). */
+  const streamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const analyserRafRef = useRef(0);
+  const silenceStartRef = useRef<number | null>(null);
+  const turnStartRef = useRef(0);
+  const turnIdRef = useRef(0);
+  const heardSpeechRef = useRef(false);
+  const emptyTurnsRef = useRef(0);
+  const discardRef = useRef(false);
+  const recordingRef = useRef(false);
+  const maxTurnTimerRef = useRef<number | null>(null);
+  const speakFinishRef = useRef<(() => void) | null>(null);
+  const speakGenRef = useRef(0);
+
+  /* Refs that async voice-loop callbacks read, so they never see stale
+     state from the render that created them. */
+  const messagesRef = useRef<ChatMsg[]>([]);
+  const modeRef = useRef<PartnerMode | null>(null);
+  const busyRef = useRef(false);
+  const liveActiveRef = useRef(false);
+  const speakingRef = useRef(false);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
 
-  const recognitionSupported =
-    typeof window !== "undefined" &&
-    (Boolean(window.SpeechRecognition) ||
-      Boolean(window.webkitSpeechRecognition));
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
 
   /* Load the browser's voices once (Chrome loads them asynchronously). */
   useEffect(() => {
@@ -174,25 +176,22 @@ export default function AiSpeakingPartnerPage() {
     };
   }, []);
 
-  /* Stop any speech / recognition when the page is left. */
+  /* Stop all audio work when the page is left. */
   useEffect(() => {
     return () => {
-      try {
-        recognitionRef.current?.abort();
-      } catch {
-        // Recognition was not running.
-      }
+      shutdownAudio();
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* Keep the transcript scrolled to the newest message. */
   useEffect(() => {
     const el = transcriptRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, interim]);
+  }, [messages]);
 
   /* Part 2 timers: 1 minute to prepare, then up to 2 minutes to talk. */
   useEffect(() => {
@@ -207,7 +206,7 @@ export default function AiSpeakingPartnerPage() {
             return 120;
           }
           setPart2Stage("done");
-          stopListening();
+          endLiveTalk();
           return 0;
         }
         return left - 1;
@@ -217,9 +216,31 @@ export default function AiSpeakingPartnerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, mode, part2Stage]);
 
-  function speak(text: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  /* Part 2: when the talk stage starts, the live loop starts too (the
+     microphone was already opened when the conversation started). */
+  useEffect(() => {
+    if (phase === "chatting" && mode === "part2" && part2Stage === "talk") {
+      if (streamRef.current && !liveActiveRef.current) {
+        liveActiveRef.current = true;
+        setLiveActive(true);
+        startRecordingTurn();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, mode, part2Stage]);
+
+  /* ---------- speech output ---------- */
+
+  function speak(text: string, onDone?: () => void) {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window) ||
+      voices.length === 0
+    ) {
       setNoVoice(true);
+      setSpeaking(false);
+      speakingRef.current = false;
+      onDone?.();
       return;
     }
     const synth = window.speechSynthesis;
@@ -229,9 +250,34 @@ export default function AiSpeakingPartnerPage() {
     if (voice) utterance.voice = voice;
     utterance.lang = "en-GB";
     utterance.rate = rate;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    let done = false;
+    // Generation guard: cancel() can fire the previous utterance's
+    // onerror after a new speak() started — a stale finish must never
+    // run (it would restart listening while the new reply is speaking).
+    const gen = ++speakGenRef.current;
+    // Safety net: on some phones onend never fires. Never leave the
+    // conversation stuck in "speaking" — the watchdog ends it.
+    const estimatedMs = Math.max(
+      4000,
+      (text.length / 13) * 1000 / Math.max(rate, 0.5) + 8000
+    );
+    const watchdog = window.setTimeout(finish, estimatedMs);
+    function finish() {
+      if (done || gen !== speakGenRef.current) return;
+      done = true;
+      window.clearTimeout(watchdog);
+      speakFinishRef.current = null;
+      setSpeaking(false);
+      speakingRef.current = false;
+      onDone?.();
+    }
+    speakFinishRef.current = finish;
+    utterance.onstart = () => {
+      setSpeaking(true);
+      speakingRef.current = true;
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
     synth.speak(utterance);
   }
 
@@ -239,17 +285,353 @@ export default function AiSpeakingPartnerPage() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
-    setSpeaking(false);
+    const finish = speakFinishRef.current;
+    speakFinishRef.current = null;
+    if (finish) {
+      finish();
+    } else {
+      setSpeaking(false);
+      speakingRef.current = false;
+    }
   }
 
-  function stopListening() {
+  /* ---------- live-talk engine ---------- */
+
+  /** Ask the browser for the microphone. Returns the stream, or null with
+      a plain message shown. Safe to call from any tap handler. */
+  async function requestMicStream(): Promise<MediaStream | null> {
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setMicError(
+        "Voice talking is not available in this browser — type your answers below instead."
+      );
+      return null;
+    }
     try {
-      recognitionRef.current?.stop();
+      return await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
+    } catch (error) {
+      const name = (error as DOMException)?.name;
+      if (name === "NotAllowedError" || name === "SecurityError") {
+        setMicError(
+          "Microphone is blocked — allow it in the browser settings, then tap the microphone again. Or type your answer below."
+        );
+      } else if (name === "NotFoundError") {
+        setMicError(
+          "No microphone was found on this device — type your answer below instead."
+        );
+      } else {
+        setMicError(
+          "Could not open the microphone — type your answer below instead."
+        );
+      }
+      return null;
+    }
+  }
+
+  /** Silence detector for the open mic stream. Returns the analyser, or
+      null when the browser cannot provide one (recording still works —
+      only the silence auto-stop is missing, the 60-second cap remains). */
+  function ensureAnalyser(): AnalyserNode | null {
+    const stream = streamRef.current;
+    if (!stream) return null;
+    if (analyserRef.current) return analyserRef.current;
+    try {
+      let ctx = audioCtxRef.current;
+      if (!ctx) {
+        const AC =
+          window.AudioContext ??
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        audioCtxRef.current = ctx;
+      }
+      if (ctx.state === "suspended") void ctx.resume();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+      return analyser;
     } catch {
-      // Recognition was not running.
+      return null;
+    }
+  }
+
+  function startSilenceWatch() {
+    const analyser = ensureAnalyser();
+    if (!analyser) return;
+    cancelAnimationFrame(analyserRafRef.current);
+    const data = new Uint8Array(analyser.fftSize);
+    const tick = () => {
+      if (!recordingRef.current) return;
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const now = Date.now();
+      if (rms > SILENCE_RMS) {
+        heardSpeechRef.current = true;
+        silenceStartRef.current = null;
+      } else if (heardSpeechRef.current) {
+        if (silenceStartRef.current === null) {
+          silenceStartRef.current = now;
+        } else if (
+          now - silenceStartRef.current >= SILENCE_MS &&
+          now - turnStartRef.current >= 1500
+        ) {
+          stopRecordingTurn(true);
+          return;
+        }
+      }
+      analyserRafRef.current = requestAnimationFrame(tick);
+    };
+    analyserRafRef.current = requestAnimationFrame(tick);
+  }
+
+  function stopSilenceWatch() {
+    cancelAnimationFrame(analyserRafRef.current);
+    analyserRef.current = null;
+  }
+
+  /** Stop every audio object: recorder, mic tracks, analyser, timers. */
+  function shutdownAudio() {
+    discardRef.current = true;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      try {
+        recorder.stop();
+      } catch {
+        // Already stopped.
+      }
+    }
+    recordingRef.current = false;
+    stopSilenceWatch();
+    if (maxTurnTimerRef.current) {
+      window.clearTimeout(maxTurnTimerRef.current);
+      maxTurnTimerRef.current = null;
+    }
+    const stream = streamRef.current;
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx) {
+      void ctx.close().catch(() => undefined);
+      audioCtxRef.current = null;
+    }
+  }
+
+  /** End the hands-free loop (keeps the conversation open). */
+  function endLiveTalk() {
+    liveActiveRef.current = false;
+    setLiveActive(false);
+    emptyTurnsRef.current = 0;
+    shutdownAudio();
+    setListening(false);
+    stopSpeaking();
+  }
+
+  /** Begin one recorded turn: listen until silence, the 60-second cap,
+      or the user taps the microphone. */
+  function startRecordingTurn() {
+    const stream = streamRef.current;
+    if (!stream || !liveActiveRef.current) return;
+    if (typeof MediaRecorder === "undefined") {
+      setMicError(
+        "Recording is not available in this browser — type your answer below instead."
+      );
+      endLiveTalk();
+      return;
+    }
+    if (recordingRef.current) stopRecordingTurn(false);
+    const turnId = ++turnIdRef.current;
+    let recorder: MediaRecorder;
+    try {
+      // No mimeType forced: the browser picks its own — mp4 on Safari
+      // (iPhone), webm on Chrome. Both are accepted by /api/ai/transcribe.
+      recorder = new MediaRecorder(stream);
+    } catch {
+      setMicError(
+        "Recording is not available in this browser — type your answer below instead."
+      );
+      endLiveTalk();
+      return;
+    }
+    chunksRef.current = [];
+    discardRef.current = false;
+    heardSpeechRef.current = false;
+    silenceStartRef.current = null;
+    turnStartRef.current = Date.now();
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) chunksRef.current.push(event.data);
+    };
+    recorder.onstop = () => {
+      // A newer turn superseded this one — ignore the stale stop.
+      if (turnId !== turnIdRef.current) return;
+      recordingRef.current = false;
+      stopSilenceWatch();
+      if (maxTurnTimerRef.current) {
+        window.clearTimeout(maxTurnTimerRef.current);
+        maxTurnTimerRef.current = null;
+      }
+      const chunks = chunksRef.current;
+      chunksRef.current = [];
+      const durationMs = Date.now() - turnStartRef.current;
+      const heard = heardSpeechRef.current;
+      const mime = recorder.mimeType;
+      if (discardRef.current || !liveActiveRef.current) return;
+      void handleRecordedTurn(chunks, mime, durationMs, heard);
+    };
+    recorderRef.current = recorder;
+    recordingRef.current = true;
+    setListening(true);
+    try {
+      recorder.start(250);
+    } catch {
+      recordingRef.current = false;
+      setListening(false);
+      return;
+    }
+    startSilenceWatch();
+    maxTurnTimerRef.current = window.setTimeout(() => {
+      stopRecordingTurn(true);
+    }, MAX_TURN_MS);
+  }
+
+  /** Stop the current turn. `process` true sends the audio to the AI;
+      false throws it away (typed message, or the live talk ended). */
+  function stopRecordingTurn(process: boolean) {
+    discardRef.current = !process;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      try {
+        recorder.stop();
+      } catch {
+        recordingRef.current = false;
+      }
+    } else {
+      recordingRef.current = false;
     }
     setListening(false);
   }
+
+  /** One finished turn: transcribe it, then send the words to the AI. */
+  async function handleRecordedTurn(
+    chunks: Blob[],
+    mime: string,
+    durationMs: number,
+    heard: boolean
+  ) {
+    const blob = new Blob(chunks, { type: mime || "audio/webm" });
+    if (!heard || durationMs < MIN_TURN_MS || blob.size < MIN_AUDIO_BYTES) {
+      // Nothing heard. Listen again automatically; only after two quiet
+      // turns in a row show a friendly hint — never a dead end.
+      emptyTurnsRef.current += 1;
+      if (emptyTurnsRef.current >= 2) {
+        setMicError(
+          "I didn't hear anything — speak a bit louder and closer to the phone, or type your answer below. Listening again…"
+        );
+      }
+      if (liveActiveRef.current) startRecordingTurn();
+      return;
+    }
+    emptyTurnsRef.current = 0;
+    setMicError("");
+    const ext = mime.includes("mp4")
+      ? "mp4"
+      : mime.includes("ogg")
+        ? "ogg"
+        : mime.includes("wav")
+          ? "wav"
+          : "webm";
+    const file = new File([blob], `answer.${ext}`, {
+      type: blob.type || "audio/webm",
+    });
+    const form = new FormData();
+    form.append("audio", file);
+    let transcript = "";
+    try {
+      const res = await fetch("/api/ai/transcribe", {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json()) as {
+        transcript?: string;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        if (data.error === "AI_MARKING_NOT_CONFIGURED") {
+          setNotConfigured(true);
+        } else {
+          setAiError(
+            data.message ??
+              "Could not hear that clearly — please try again or type instead."
+          );
+        }
+        if (liveActiveRef.current) startRecordingTurn();
+        return;
+      }
+      transcript = (data.transcript ?? "").trim();
+    } catch {
+      setAiError(
+        "Could not reach the AI partner — check your connection. Listening again, or type instead."
+      );
+      if (liveActiveRef.current) startRecordingTurn();
+      return;
+    }
+    if (transcript.length < 2) {
+      emptyTurnsRef.current += 1;
+      if (emptyTurnsRef.current >= 2) {
+        setMicError(
+          "I didn't catch that — speak a bit louder, or type your answer below. Listening again…"
+        );
+      }
+      if (liveActiveRef.current) startRecordingTurn();
+      return;
+    }
+    emptyTurnsRef.current = 0;
+    await sendUserMessage(transcript);
+  }
+
+  /** The big microphone button: start the live talk, interrupt the AI
+      while it speaks, or stop the live talk. */
+  async function onMicButton() {
+    if (phase !== "chatting") return;
+    if (!liveActiveRef.current) {
+      const stream = streamRef.current ?? (await requestMicStream());
+      if (!stream) return;
+      streamRef.current = stream;
+      liveActiveRef.current = true;
+      setLiveActive(true);
+      setMicError("");
+      if (speakingRef.current) {
+        // The AI is mid-sentence: stop its voice — the speech-end
+        // callback starts listening straight away.
+        stopSpeaking();
+      } else if (!recordingRef.current) {
+        startRecordingTurn();
+      }
+      return;
+    }
+    if (speakingRef.current) {
+      // Interrupt the AI: stop its voice and listen.
+      stopSpeaking();
+      return;
+    }
+    endLiveTalk();
+  }
+
+  /* ---------- conversation ---------- */
 
   function handleApiError(data: { error?: string; message?: string }) {
     if (data.error === "AI_MARKING_NOT_CONFIGURED") {
@@ -262,16 +644,32 @@ export default function AiSpeakingPartnerPage() {
     }
   }
 
+  function resumeLive() {
+    if (liveActiveRef.current) startRecordingTurn();
+  }
+
   async function startConversation(chosenMode: PartnerMode) {
     setMode(chosenMode);
+    modeRef.current = chosenMode;
     setBusy(true);
+    busyRef.current = true;
     setNotConfigured(false);
     setAiError("");
     setMicError("");
     setMessages([]);
+    messagesRef.current = [];
     setFeedback(null);
     setPart2Stage("cue");
     setSecondsLeft(60);
+    /* Ask for the microphone in the same tap, so the live talk can start
+       hands-free right after the AI greets. A refusal is not fatal — the
+       typed input still works and the microphone button retries. */
+    const stream = await requestMicStream();
+    if (stream) {
+      streamRef.current = stream;
+      liveActiveRef.current = true;
+      setLiveActive(true);
+    }
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
@@ -284,27 +682,39 @@ export default function AiSpeakingPartnerPage() {
         message?: string;
       };
       if (!res.ok) {
+        endLiveTalk();
         handleApiError(data);
         return;
       }
       const first = data.reply ?? "";
-      setMessages([{ role: "assistant", text: first }]);
+      messagesRef.current = [{ role: "assistant", text: first }];
+      setMessages(messagesRef.current);
       setPhase("chatting");
-      if (chosenMode === "part2") setPart2Stage("prep");
-      speak(first);
+      if (chosenMode === "part2") {
+        // Part 2 needs its 1-minute prep first — the live loop starts
+        // when the talk stage begins (see the effect above).
+        liveActiveRef.current = false;
+        setLiveActive(false);
+      }
+      speak(first, resumeLive);
     } catch {
+      endLiveTalk();
       setAiError(
         "Could not reach the AI partner — check your connection and try again."
       );
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
 
   async function sendUserMessage(text: string) {
-    if (!mode || busy) return;
-    const next: ChatMsg[] = [...messages, { role: "user", text }];
+    const currentMode = modeRef.current;
+    if (!currentMode || busyRef.current) return;
+    const next: ChatMsg[] = [...messagesRef.current, { role: "user", text }];
+    messagesRef.current = next;
     setMessages(next);
+    busyRef.current = true;
     setBusy(true);
     setAiError("");
     try {
@@ -313,10 +723,10 @@ export default function AiSpeakingPartnerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "chat",
-          mode,
+          mode: currentMode,
           // Prior turns only — the server appends `message` itself, so
           // sending `next` here would deliver the new turn twice.
-          history: messages,
+          history: messagesRef.current.slice(0, -1),
           message: text,
         }),
       });
@@ -327,83 +737,42 @@ export default function AiSpeakingPartnerPage() {
       };
       if (!res.ok) {
         handleApiError(data);
+        // Keep the conversation alive: listen again.
+        if (liveActiveRef.current) startRecordingTurn();
         return;
       }
       const reply = data.reply ?? "";
-      setMessages([...next, { role: "assistant", text: reply }]);
-      speak(reply);
+      const withReply: ChatMsg[] = [
+        ...next,
+        { role: "assistant", text: reply },
+      ];
+      messagesRef.current = withReply;
+      setMessages(withReply);
+      speak(reply, resumeLive);
     } catch {
       setAiError(
         "Could not reach the AI partner — check your connection and try again."
       );
+      if (liveActiveRef.current) startRecordingTurn();
     } finally {
+      busyRef.current = false;
       setBusy(false);
-    }
-  }
-
-  function startListening() {
-    if (!recognitionSupported || listening || speaking || busy) return;
-    const Ctor = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-    if (!Ctor) return;
-    const rec = new Ctor();
-    rec.lang = "en-GB";
-    rec.interimResults = true;
-    rec.continuous = false;
-    finalSentRef.current = false;
-    rec.onresult = (event) => {
-      let finalText = "";
-      let interimText = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const result = event.results[i];
-        if (result.isFinal) finalText += result[0].transcript;
-        else interimText += result[0].transcript;
-      }
-      if (interimText) setInterim(interimText);
-      if (finalText.trim() && !finalSentRef.current) {
-        finalSentRef.current = true;
-        setInterim("");
-        try {
-          rec.stop();
-        } catch {
-          // Already stopping.
-        }
-        void sendUserMessage(finalText.trim());
-      }
-    };
-    rec.onerror = (event) => {
-      setListening(false);
-      if (event.error === "not-allowed") {
-        setMicError(
-          "Microphone is blocked — tap the lock icon in the address bar, allow the microphone, then try again."
-        );
-      } else if (event.error !== "aborted") {
-        setMicError("I could not hear you — please tap the microphone and try again.");
-      }
-    };
-    rec.onend = () => setListening(false);
-    recognitionRef.current = rec;
-    setMicError("");
-    setListening(true);
-    try {
-      rec.start();
-    } catch {
-      setListening(false);
     }
   }
 
   async function endConversation() {
     if (!mode) return;
-    stopListening();
-    stopSpeaking();
+    endLiveTalk();
     setPart2Stage("done");
     setPhase("feedback");
     setBusy(true);
+    busyRef.current = true;
     setAiError("");
     try {
       const res = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "feedback", mode, history: messages }),
+        body: JSON.stringify({ action: "feedback", mode, history: messagesRef.current }),
       });
       const data = (await res.json()) as FeedbackResult & {
         error?: string;
@@ -419,21 +788,22 @@ export default function AiSpeakingPartnerPage() {
         "Could not get your feedback — check your connection and try again."
       );
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
 
   function resetAll() {
-    stopListening();
-    stopSpeaking();
+    endLiveTalk();
     setMode(null);
+    modeRef.current = null;
     setPhase("pick");
     setMessages([]);
+    messagesRef.current = [];
     setFeedback(null);
     setNotConfigured(false);
     setAiError("");
     setMicError("");
-    setInterim("");
     setTypedInput("");
     setPart2Stage("cue");
     setSecondsLeft(60);
@@ -444,6 +814,27 @@ export default function AiSpeakingPartnerPage() {
   );
   const voiceOptions = englishVoices.length > 0 ? englishVoices : voices;
 
+  /* What the live loop is doing right now, for the status line. */
+  const liveStatus = !liveActive
+    ? "off"
+    : speaking
+      ? "speaking"
+      : busy
+        ? "thinking"
+        : listening
+          ? "listening"
+          : "ready";
+  const liveStatusLabel =
+    liveStatus === "listening"
+      ? "Listening… speak now"
+      : liveStatus === "thinking"
+        ? "Thinking…"
+        : liveStatus === "speaking"
+          ? "The AI partner is talking — tap to interrupt"
+          : liveStatus === "ready"
+            ? "Ready — tap the microphone to talk"
+            : "Tap the microphone to start live talk";
+
   return (
     <div className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
       <p className="eyebrow">AI Speaking Partner</p>
@@ -451,13 +842,14 @@ export default function AiSpeakingPartnerPage() {
         Talk with an AI speaking partner
       </h1>
       <p className="mt-3 max-w-[65ch] leading-7 text-muted dark:text-mutedDark">
-        Talk out loud, like a real IELTS Speaking test. The AI asks the
-        questions and talks back by voice — just like ChatGPT voice mode or
-        Gemini Live. Or pick Ask AI Anything and ask your own questions:
-        grammar, words, writing, speaking tips — anything that helps your
-        band score grow. No sign-in, no payment. Your microphone only turns on
-        when you tap the button, and only the words you say (as text) are sent
-        to the AI — no audio is recorded or sent.
+        Talk out loud, like a real IELTS Speaking test. Tap Start talking
+        and the live conversation begins — the AI asks the questions and
+        talks back by voice, just like Gemini Live. When it finishes
+        talking, it listens again, so you can keep talking hands-free. Or
+        pick Ask AI Anything and ask your own questions: grammar, words,
+        writing, speaking tips — anything that helps your band score grow.
+        No sign-in, no payment. Your speech is sent to the AI so it can
+        understand you, and only the words are kept in the conversation.
       </p>
 
       {notConfigured && (
@@ -540,9 +932,8 @@ export default function AiSpeakingPartnerPage() {
             ))}
           </div>
           <p className="mt-5 text-sm leading-6 text-muted dark:text-mutedDark">
-            Voice listening works best in Chrome or Edge on a computer or
-            Android phone. On iPhone and Safari it may not work — you can type
-            your answers instead.
+            Works on iPhone, Android and computer — the microphone starts
+            with the conversation. You can also type your answers any time.
           </p>
         </section>
       )}
@@ -609,13 +1000,6 @@ export default function AiSpeakingPartnerPage() {
                 </div>
               </div>
             ))}
-            {interim && (
-              <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl bg-accent-tint px-4 py-3 italic leading-7 text-muted dark:bg-accent-tintDark dark:text-mutedDark">
-                  {interim}…
-                </div>
-              </div>
-            )}
             {busy && (
               <p className="text-sm text-muted dark:text-mutedDark">
                 The AI partner is thinking…
@@ -686,33 +1070,54 @@ export default function AiSpeakingPartnerPage() {
           </div>
 
           <div className="mt-6 flex flex-col items-center gap-4">
+            {liveActive && (
+              <span className="chip bg-[#C2410C]/10 text-[#C2410C] dark:text-[#FCA5A5]">
+                <span
+                  className="h-2 w-2 animate-pulse rounded-full bg-[#C2410C] dark:bg-[#FCA5A5]"
+                  aria-hidden
+                />
+                Live —{" "}
+                {liveStatus === "listening"
+                  ? "listening"
+                  : liveStatus === "thinking"
+                    ? "thinking"
+                    : liveStatus === "speaking"
+                      ? "speaking"
+                      : "ready"}
+              </span>
+            )}
             <button
               type="button"
-              onClick={startListening}
-              disabled={listening || speaking || busy}
-              aria-label={listening ? "Listening" : "Tap to talk"}
+              onClick={() => void onMicButton()}
+              disabled={!liveActive && busy}
+              aria-label={
+                !liveActive
+                  ? "Tap to start live talk"
+                  : speaking
+                    ? "Tap to interrupt the AI partner"
+                    : "Tap to stop live talk"
+              }
               className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lg transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring disabled:opacity-50 ${
-                listening
+                liveActive
                   ? "animate-pulse bg-[#C2410C]"
                   : "bg-accent hover:bg-[#115E59] dark:bg-accent-light dark:text-[#042F2E]"
               }`}
             >
-              <Mic className="h-10 w-10" aria-hidden />
+              {speaking ? (
+                <Square className="h-10 w-10" aria-hidden />
+              ) : (
+                <Mic className="h-10 w-10" aria-hidden />
+              )}
             </button>
-            <p className="text-center font-semibold">
-              {listening
-                ? "Listening… speak now"
-                : speaking
-                  ? "The AI partner is talking…"
-                  : busy
-                    ? "Please wait…"
-                    : "Tap the microphone and talk"}
-            </p>
-            {!recognitionSupported && (
-              <p className="max-w-md text-center text-sm leading-6 text-muted dark:text-mutedDark">
-                Voice listening is not available in this browser — type your
-                answer below instead.
-              </p>
+            <p className="text-center font-semibold">{liveStatusLabel}</p>
+            {liveActive && (
+              <button
+                type="button"
+                onClick={endLiveTalk}
+                className="btn-secondary"
+              >
+                <Square className="h-4 w-4" aria-hidden /> Stop live talk
+              </button>
             )}
           </div>
 
@@ -723,6 +1128,8 @@ export default function AiSpeakingPartnerPage() {
               const text = typedInput.trim();
               if (!text || busy) return;
               setTypedInput("");
+              // A typed answer replaces the spoken turn in progress.
+              stopRecordingTurn(false);
               void sendUserMessage(text);
             }}
           >
@@ -879,20 +1286,23 @@ export default function AiSpeakingPartnerPage() {
         </h2>
         <ul className="mt-3 list-disc space-y-2 pl-6 leading-7 text-muted dark:text-mutedDark">
           <li>
-            Pick Part 1, Part 2, Part 3 or Ask AI Anything, then tap the big
-            microphone and talk — the AI partner listens and talks back by
-            voice.
+            Pick Part 1, Part 2, Part 3 or Ask AI Anything, then tap Start
+            talking — the live talk begins straight away. Speak, and the AI
+            answers by voice, then listens again, so you can keep talking
+            hands-free.
           </li>
           <li>
-            Your voice never leaves your device: the browser turns your speech
-            into text, and only that text is sent to the AI.
+            Tap the microphone any time to stop the AI&apos;s voice and speak,
+            or to stop the live talk. You can still type your answers below.
           </li>
           <li>
-            Voice listening works best in Chrome or Edge. You can also type
-            your answers. Pick a voice and speaking speed above the microphone.
+            Your speech is sent to the AI to turn it into words, so it can
+            understand you. Only those words are kept in the conversation —
+            the audio itself is not stored.
           </li>
           <li>
-            Want to talk with real people instead? Open a{" "}
+            Pick a voice and speaking speed above the microphone. Want to
+            talk with real people instead? Open a{" "}
             <Link href="/speaking-rooms" className="font-semibold text-accent underline dark:text-accent-light">
               speaking room
             </Link>
