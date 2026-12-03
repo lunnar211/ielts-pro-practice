@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { markListening, type ListeningResult } from "@/lib/listening";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { NO_VOICE_MESSAGE, waitForVoices } from "@/lib/tts";
+import { waitForVoices } from "@/lib/tts";
 import type { IELTSTest, ListeningSection } from "@/lib/types";
 
 const LISTENING_SECONDS = 30 * 60;
@@ -61,15 +61,31 @@ export default function ListeningExam({
     sectionId: string;
     message: string;
   } | null>(null);
-  // True once this browser proves it has no voice at all: no section can
-  // ever play, so the transfer gate must not wait on playback (BUG-4).
+  // True once this browser proves it has no audio path at all: neither
+  // browser speech nor the server voice can play, so the transfer gate
+  // must not wait on playback (BUG-4). A browser with no voices alone
+  // does NOT set this — the server voice plays instead.
   const [ttsUnavailable, setTtsUnavailable] = useState(false);
+  // Server voice (Gemini TTS via /api/ai/speak): which section is playing
+  // through it, and whether a chunk is still being fetched ("Loading
+  // audio…"). The transcript is fetched chunk by chunk (the same ≤900-char
+  // sentence groups as browser TTS) and played through the same <audio>
+  // element — never a second player.
+  const [serverVoiceId, setServerVoiceId] = useState<string | null>(null);
+  const [serverLoadingId, setServerLoadingId] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const furthestTimeRef = useRef(0);
   const submittedRef = useRef(false);
   const ttsChunksLeftRef = useRef(0);
   const ttsWatchdogRef = useRef<number | null>(null);
+  // Server-voice playback: an epoch that invalidates the chunk loop when
+  // playback is stopped, the in-flight fetch (aborted on stop), and a flag
+  // the <audio> element's handlers read so a chunk ending does not clear
+  // the playing state mid-section.
+  const serverGenRef = useRef(0);
+  const serverAbortRef = useRef<AbortController | null>(null);
+  const serverVoiceActiveRef = useRef(false);
 
   const sections = test.listening.sections;
   // All sections played — or this browser has no voice at all, in which
@@ -84,6 +100,14 @@ export default function ListeningExam({
   const totalQuestions = sections.reduce((n, s) => n + s.questions.length, 0);
 
   const stopPlayback = useCallback(() => {
+    // Abort any server-voice chunk loop / in-flight fetch first: the loop
+    // checks the epoch after every await and stops on its own.
+    serverGenRef.current += 1;
+    serverAbortRef.current?.abort();
+    serverAbortRef.current = null;
+    serverVoiceActiveRef.current = false;
+    setServerVoiceId(null);
+    setServerLoadingId(null);
     if (ttsWatchdogRef.current !== null) {
       window.clearTimeout(ttsWatchdogRef.current);
       ttsWatchdogRef.current = null;
@@ -106,6 +130,10 @@ export default function ListeningExam({
   useEffect(() => {
     const audio = audioRef.current;
     return () => {
+      serverGenRef.current += 1;
+      serverAbortRef.current?.abort();
+      serverAbortRef.current = null;
+      serverVoiceActiveRef.current = false;
       if (ttsWatchdogRef.current !== null) {
         window.clearTimeout(ttsWatchdogRef.current);
         ttsWatchdogRef.current = null;
@@ -214,35 +242,153 @@ export default function ListeningExam({
     []
   );
 
-  const playWithTts = useCallback(async (section: ListeningSection) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setTtsError({ sectionId: section.id, message: NO_VOICE_MESSAGE });
-      setTtsUnavailable(true);
+  /**
+   * Server voice: speak a section through /api/ai/speak (Gemini TTS) when
+   * this browser has no speech voices, or when browser speech never
+   * starts. Chunks are the same ≤900-char sentence groups as browser TTS,
+   * so one section costs at most 5 requests — inside the route's 10/min
+   * budget — and sections are played minutes apart in a real exam. Each
+   * chunk is fetched, then played through the shared <audio> element; the
+   * loop stops on its own if playback is stopped (epoch check) or a chunk
+   * fails (plain message, section stays unplayed so the student can retry).
+   */
+  const playWithServerVoice = useCallback(async (section: ListeningSection) => {
+    const audio = audioRef.current;
+    if (!audio) {
+      setPlayingId(null);
       return;
     }
+    const gen = ++serverGenRef.current;
+    const stale = () => gen !== serverGenRef.current;
+    serverVoiceActiveRef.current = true;
+    setServerVoiceId(section.id);
+    setTtsError(null);
+    furthestTimeRef.current = 0;
+    const chunks = chunkTranscript(section.transcript);
+
+    const fail = (message: string, unavailable = false) => {
+      serverVoiceActiveRef.current = false;
+      setServerVoiceId(null);
+      setServerLoadingId(null);
+      setPlayingId(null);
+      if (unavailable) setTtsUnavailable(true);
+      setTtsError({ sectionId: section.id, message });
+    };
+
+    let playedFirst = false;
+    for (const chunk of chunks) {
+      if (stale()) return;
+      setServerLoadingId(section.id);
+      const controller = new AbortController();
+      serverAbortRef.current = controller;
+      let response: Response;
+      try {
+        response = await fetch("/api/ai/speak", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: chunk }),
+          signal: controller.signal,
+        });
+      } catch {
+        if (stale()) return;
+        fail(
+          "The server voice could not be reached — check your connection and tap Play again."
+        );
+        return;
+      }
+      if (stale()) return;
+      if (!response.ok) {
+        let code = "";
+        try {
+          const data = (await response.json()) as { error?: string };
+          code = data.error ?? "";
+        } catch {
+          // Ignore — a non-JSON error body still means "try again".
+        }
+        if (code === "AI_MARKING_NOT_CONFIGURED") {
+          // Permanent: no server voice exists at all, so do not trap the
+          // student behind the transfer gate.
+          fail(
+            "Audio is not available right now — read the transcript in the review at the end and answer from it. You can still start answer transfer.",
+            true
+          );
+        } else if (
+          response.status === 429 ||
+          code === "AI_QUOTA_EXHAUSTED"
+        ) {
+          fail(
+            "Too many voice requests — please wait a minute, then tap Play again."
+          );
+        } else {
+          fail(
+            "The server voice could not play this section — please tap Play again."
+          );
+        }
+        return;
+      }
+      const blob = await response.blob();
+      if (stale()) return;
+      const url = URL.createObjectURL(blob);
+      try {
+        audio.src = url;
+        setServerLoadingId(null);
+        await audio.play();
+        if (stale()) return;
+        if (!playedFirst) {
+          playedFirst = true;
+          // Mark as played as soon as playback starts: there is no replay.
+          setPlayed((prev) => ({ ...prev, [section.id]: true }));
+          setPlayingId(section.id);
+        }
+        await new Promise<void>((resolve) => {
+          const done = () => {
+            audio.removeEventListener("ended", done);
+            audio.removeEventListener("error", done);
+            resolve();
+          };
+          audio.addEventListener("ended", done);
+          audio.addEventListener("error", done);
+        });
+      } catch {
+        URL.revokeObjectURL(url);
+        if (stale()) return;
+        fail(
+          "The server voice could not play this section — please tap Play again."
+        );
+        return;
+      }
+      URL.revokeObjectURL(url);
+      if (stale()) return;
+    }
+    serverVoiceActiveRef.current = false;
+    setServerVoiceId(null);
+    setServerLoadingId(null);
+    setPlayingId(null);
+  }, []);
+
+  const playWithTts = useCallback(async (section: ListeningSection) => {
     // Claim the slot synchronously, BEFORE awaiting voices: otherwise a
     // second tap during the voices wait slips past the playingId guard
     // in playSection and two sections speak at once.
     setPlayingId(section.id);
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      // No browser speech at all (very old browser): the server voice
+      // plays instead — never a "cannot play" dead end.
+      void playWithServerVoice(section);
+      return;
+    }
     const synth = window.speechSynthesis;
     synth.cancel();
-    // Chrome reports no voices until they finish loading; wait briefly,
-    // then tell the user plainly if this browser has no voice at all.
+    // Chrome reports no voices until they finish loading; wait briefly.
     // Without this check, speak() silently does nothing in a voiceless
     // browser: no onstart/onend/onerror ever fires, and the section
     // stays "Not played yet" with no explanation.
     const voices = await waitForVoices();
     if (voices.length === 0) {
-      setPlayingId(null);
-      // No voice can ever play in this browser: do not trap the student
-      // behind the transfer gate — the transcripts are in the review at
-      // the end, and transfer is allowed (see allPlayed).
-      setTtsUnavailable(true);
-      setTtsError({
-        sectionId: section.id,
-        message:
-          "This browser has no voice, so the audio cannot play. Read the transcript in the review at the end and answer from it — you can still start answer transfer.",
-      });
+      // This browser has no voice (iPhone Safari): the server voice
+      // plays instead. The transfer gate is NOT lifted — the section can
+      // still be played, so the student is not stuck.
+      void playWithServerVoice(section);
       return;
     }
     setTtsError(null);
@@ -255,20 +401,15 @@ export default function ListeningExam({
 
     // Mark as played as soon as playback starts: there is no replay.
     let started = false;
-    // Safety net: if speak() silently never starts, say so instead of
-    // leaving the button looking dead.
+    // Safety net: if speak() silently never starts, fall back to the
+    // server voice instead of leaving the button looking dead.
     if (ttsWatchdogRef.current !== null) {
       window.clearTimeout(ttsWatchdogRef.current);
     }
     ttsWatchdogRef.current = window.setTimeout(() => {
       if (!started) {
         synth.cancel();
-        setPlayingId(null);
-        setTtsError({
-          sectionId: section.id,
-          message:
-            "The audio did not start in this browser. Try Chrome or Edge on a computer — or read the transcript in the review at the end and answer from it.",
-        });
+        void playWithServerVoice(section);
       }
     }, 5000);
     chunks.forEach((chunk, index) => {
@@ -298,7 +439,7 @@ export default function ListeningExam({
       };
       synth.speak(utterance);
     });
-  }, []);
+  }, [playWithServerVoice]);
 
   const playSection = useCallback(
     (section: ListeningSection) => {
@@ -424,14 +565,21 @@ export default function ListeningExam({
         ref={audioRef}
         className="hidden"
         preload="auto"
-        onEnded={() => setPlayingId(null)}
+        onEnded={() => {
+          // During server-voice playback each chunk ends on its own: the
+          // chunk loop advances it, and clearing playingId here would end
+          // the section after the first chunk.
+          if (!serverVoiceActiveRef.current) setPlayingId(null);
+        }}
         onTimeUpdate={(e) => {
+          if (serverVoiceActiveRef.current) return;
           furthestTimeRef.current = Math.max(
             furthestTimeRef.current,
             e.currentTarget.currentTime
           );
         }}
         onSeeking={(e) => {
+          if (serverVoiceActiveRef.current) return;
           // No rewind (and no skipping ahead): pin playback to the furthest point reached.
           if (e.currentTarget.currentTime < furthestTimeRef.current) {
             e.currentTarget.currentTime = furthestTimeRef.current;
@@ -519,7 +667,9 @@ export default function ListeningExam({
                 className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isPlaying
-                  ? "Playing…"
+                  ? serverLoadingId === section.id
+                    ? "Loading audio…"
+                    : "Playing…"
                   : isPlayed
                     ? "Played"
                     : phase === "transfer"
@@ -529,6 +679,12 @@ export default function ListeningExam({
               {!section.audioUrl && (
                 <p className="mt-2 text-sm text-muted dark:text-mutedDark">
                   Practice audio — text-to-speech reading of the transcript.
+                </p>
+              )}
+              {serverVoiceId === section.id && (
+                <p className="mt-2 text-sm text-muted dark:text-mutedDark">
+                  Playing with the built-in server voice — no voice needed in
+                  this browser.
                 </p>
               )}
               {ttsError?.sectionId === section.id && (

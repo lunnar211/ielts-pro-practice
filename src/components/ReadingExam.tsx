@@ -286,7 +286,7 @@ export default function ReadingExam({
 
   /* ------------------------------- Exam view -------------------------------- */
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
+    <div className="mx-auto max-w-4xl px-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{test.title}</h1>
@@ -317,12 +317,13 @@ export default function ReadingExam({
         automatically when the timer reaches 0:00 — there is no pause.
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        {/* ---------------------------- Passages ---------------------------- */}
-        <div className="space-y-8">
-          {test.reading.passages.map((passage, passageIndex) => (
+      {/* One block per passage: the passage text first, then its own
+          questions directly below it — never all passages first and all
+          questions after, which made the student scroll back and forth. */}
+      <div className="mt-6 space-y-10">
+        {test.reading.passages.map((passage, passageIndex) => (
+          <div key={passage.id} className="space-y-6">
             <article
-              key={passage.id}
               className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
             >
               <h2 className="text-lg font-semibold">
@@ -381,12 +382,6 @@ export default function ReadingExam({
                 />
               </div>
             </article>
-          ))}
-        </div>
-
-        {/* ---------------------------- Questions ---------------------------- */}
-        <div className="space-y-8">
-          {test.reading.passages.map((passage, passageIndex) => (
             <section
               key={passage.id}
               aria-label={`Questions for ${passage.title}`}
@@ -523,46 +518,46 @@ export default function ReadingExam({
                 ))}
               </ol>
             </section>
-          ))}
-
-          <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
-            <p className="text-sm text-muted dark:text-mutedDark">
-              You have answered {answeredCount} of {totalQuestions} questions.
-              {totalQuestions - answeredCount > 0 &&
-                ` ${totalQuestions - answeredCount} still unanswered.`}
-            </p>
-            {!confirming ? (
-              <button
-                type="button"
-                onClick={() => setConfirming(true)}
-                className="mt-3 w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
-              >
-                Submit answers
-              </button>
-            ) : (
-              <div className="mt-3 space-y-2">
-                <p className="text-sm font-semibold">
-                  Submit now? You cannot change your answers after submitting.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={submit}
-                    className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
-                  >
-                    Yes, submit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirming(false)}
-                    className="flex-1 rounded-[10px] border border-line px-4 py-2.5 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
-                  >
-                    Keep working
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
+        ))}
+
+        <div className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark">
+          <p className="text-sm text-muted dark:text-mutedDark">
+            You have answered {answeredCount} of {totalQuestions} questions.
+            {totalQuestions - answeredCount > 0 &&
+              ` ${totalQuestions - answeredCount} still unanswered.`}
+          </p>
+          {!confirming ? (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="mt-3 w-full rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+            >
+              Submit answers
+            </button>
+          ) : (
+            <div className="mt-3 space-y-2">
+              <p className="text-sm font-semibold">
+                Submit now? You cannot change your answers after submitting.
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={submit}
+                  className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+                >
+                  Yes, submit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirming(false)}
+                  className="flex-1 rounded-[10px] border border-line px-4 py-2.5 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
+                >
+                  Keep working
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
