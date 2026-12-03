@@ -78,18 +78,30 @@ async function callGroq(
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error("GROQ_API_KEY is not set.");
   const groq = new Groq({ apiKey });
-  const completion = await groq.chat.completions.create({
-    model: GROQ_MODEL,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-    temperature: 0.2,
-    response_format: { type: "json_object" },
-  });
-  const content = completion.choices[0]?.message?.content ?? "";
-  if (!content.trim()) throw new Error("Groq returned an empty reply.");
-  return parseModelJSON(content);
+  // Same retry as the chat call: gpt-oss-20b sometimes emits a malformed
+  // tool-call reply (Groq HTTP 400) or a cut-off JSON. Give it room and
+  // retry so the marking JSON comes back complete.
+  let lastError: unknown = new Error("Groq returned an empty reply.");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const completion = await groq.chat.completions.create({
+        model: GROQ_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        temperature: 0.2,
+        max_tokens: 4000,
+        response_format: { type: "json_object" },
+      });
+      const content = completion.choices[0]?.message?.content ?? "";
+      if (!content.trim()) throw new Error("Groq returned an empty reply.");
+      return parseModelJSON(content);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 async function callGemini(
@@ -127,18 +139,30 @@ async function callGroqChat(
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new Error("GROQ_API_KEY is not set.");
   const groq = new Groq({ apiKey });
-  const completion = await groq.chat.completions.create({
-    model: GROQ_MODEL,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...messages.map((m) => ({ role: m.role, content: m.content })),
-    ],
-    temperature: 0.7,
-    max_tokens: 800,
-  });
-  const content = completion.choices[0]?.message?.content ?? "";
-  if (!content.trim()) throw new Error("Groq returned an empty reply.");
-  return content.trim();
+  // gpt-oss-20b is a reasoning model: it sometimes emits a malformed
+  // tool-call reply (Groq HTTP 400) or an empty reply when its reasoning
+  // is cut short. Give it room (3000 tokens) and retry a few times —
+  // a fresh sample almost always succeeds.
+  let lastError: unknown = new Error("Groq returned an empty reply.");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const completion = await groq.chat.completions.create({
+        model: GROQ_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ],
+        temperature: 0.7,
+        max_tokens: 3000,
+      });
+      const content = completion.choices[0]?.message?.content ?? "";
+      if (!content.trim()) throw new Error("Groq returned an empty reply.");
+      return content.trim();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 async function callGeminiChat(
