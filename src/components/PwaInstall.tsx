@@ -1,30 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  getDeferredPrompt,
+  initInstallPromptListener,
+  isIos,
+  isStandalone,
+  subscribePrompt,
+  triggerInstallPrompt,
+  type PromptEvent,
+} from "@/lib/installPrompt";
 
 // Registers the service worker and shows the install prompt.
 // - Android Chrome: the real beforeinstallprompt event -> "Install app".
 // - iOS Safari: no install event exists, so show the Share -> Add to Home
 //   Screen steps instead. Dismissal is remembered in localStorage.
-type PromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-};
-
+// The deferred prompt itself lives in @/lib/installPrompt so the
+// always-visible "Get the app" section on the home page shares it.
 const DISMISS_KEY = "ielts-pro-install-dismissed";
-
-function isIos(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
-}
-
-function isStandalone(): boolean {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
 
 export default function PwaInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | null>(
@@ -47,20 +40,16 @@ export default function PwaInstall() {
       });
     }
 
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as PromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    initInstallPromptListener();
+    setDeferredPrompt(getDeferredPrompt());
+    const unsubscribe = subscribePrompt(setDeferredPrompt);
 
     // iOS Safari never fires beforeinstallprompt.
     if (isIos() && !isStandalone()) {
       setShowIosHint(true);
     }
 
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-    };
+    return unsubscribe;
   }, []);
 
   const dismiss = () => {
@@ -76,8 +65,7 @@ export default function PwaInstall() {
 
   const install = async () => {
     if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    await triggerInstallPrompt();
     setDeferredPrompt(null);
   };
 

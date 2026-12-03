@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallAppSection from "@/components/InstallAppSection";
 import {
   Headphones,
   BookOpen,
@@ -152,6 +153,9 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* Get the app — always-visible install entry point */}
+      <InstallAppSection />
 
       {/* Features — sand band */}
       <section className="border-y border-line bg-sand py-16 dark:border-lineDark dark:bg-sandDark">
