@@ -2,7 +2,9 @@
 //
 // All AI calls go through Next.js server routes only — never from client
 // code — and never throw when keys are absent. Groq (free tier) is tried
-// first; Google Gemini (free tier) is the fallback.
+// first; Google Gemini (free tier) is the fallback. When neither key is
+// set, the speaking-partner chat falls back to the free Pollinations text
+// API (no key needed, rate-limited), so the AI partner can still talk.
 //
 // No real API keys live here. Keys come from environment variables only:
 //   GROQ_API_KEY, GEMINI_API_KEY (set in Vercel env vars).
@@ -10,7 +12,7 @@
 import Groq from "groq-sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-export type AIProvider = "groq" | "gemini";
+export type AIProvider = "groq" | "gemini" | "pollinations";
 
 export type AIErrorCode =
   | "AI_MARKING_NOT_CONFIGURED"
@@ -27,6 +29,8 @@ export const AI_QUOTA_MESSAGE =
   "The free AI quota is used up right now — please try again in a few minutes.";
 export const AI_ERROR_MESSAGE =
   "AI marking is unavailable right now — please try again in a few minutes.";
+export const POLLINATIONS_BUSY_MESSAGE =
+  "The free backup AI is busy right now — please wait about a minute and try again.";
 
 const GROQ_MODEL = "openai/gpt-oss-20b";
 const GEMINI_MODEL = "gemini-3.8-flash";
@@ -157,6 +161,36 @@ async function callGeminiChat(
 }
 
 /**
+ * Free no-key fallback for the speaking-partner chat: the Pollinations
+ * text API (public, no key). Used only when neither GROQ_API_KEY nor
+ * GEMINI_API_KEY is set, so the AI partner can still talk. It is
+ * rate-limited (about 1 reply per 45 seconds per IP), so a busy reply is
+ * reported as a quota error instead of a generic failure.
+ */
+async function callPollinationsChat(
+  systemPrompt: string,
+  messages: ChatMessage[]
+): Promise<string> {
+  const response = await fetch("https://text.pollinations.ai/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...messages.map((m) => ({ role: m.role, content: m.content })),
+      ],
+    }),
+  });
+  const text = (await response.text()).trim();
+  if (!response.ok) throw new Error(`Pollinations HTTP ${response.status}.`);
+  if (!text) throw new Error("Pollinations returned an empty reply.");
+  if (/free limit reached/i.test(text)) {
+    throw new Error("POLLINATIONS_BUSY");
+  }
+  return text;
+}
+
+/**
  * Plain-text conversation reply for the AI Speaking Partner. Tries Groq
  * first, then Gemini. Never throws: failures are returned as a typed error
  * object. Replies are kept short (the model is told to answer in 1–3 short
@@ -169,11 +203,25 @@ export async function callChatText(
   const hasGroq = Boolean(process.env.GROQ_API_KEY);
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   if (!hasGroq && !hasGemini) {
-    return {
-      ok: false,
-      error: "AI_MARKING_NOT_CONFIGURED",
-      message: AI_NOT_CONFIGURED_MESSAGE,
-    };
+    // No key set: talk through the free no-key backup so the AI partner
+    // still works. A Groq/Gemini key (when added) is always preferred.
+    try {
+      const text = await callPollinationsChat(systemPrompt, messages);
+      return { ok: true, text, provider: "pollinations" };
+    } catch (error) {
+      if (error instanceof Error && error.message === "POLLINATIONS_BUSY") {
+        return {
+          ok: false,
+          error: "AI_QUOTA_EXHAUSTED",
+          message: POLLINATIONS_BUSY_MESSAGE,
+        };
+      }
+      return {
+        ok: false,
+        error: "AI_ERROR",
+        message: AI_ERROR_MESSAGE,
+      };
+    }
   }
 
   if (hasGroq) {
