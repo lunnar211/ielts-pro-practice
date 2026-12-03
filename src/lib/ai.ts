@@ -153,7 +153,7 @@ async function callGroqChat(
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
         temperature: 0.7,
-        max_tokens: 3000,
+        max_tokens: 1500,
       });
       const content = completion.choices[0]?.message?.content ?? "";
       if (!content.trim()) throw new Error("Groq returned an empty reply.");
@@ -163,6 +163,35 @@ async function callGroqChat(
     }
   }
   throw lastError;
+}
+
+/**
+ * Stream a Groq chat reply, yielding each text delta as it arrives.
+ * Used so the first sentence can be spoken while the rest is still
+ * generating. Single attempt — the caller falls back to the non-streaming
+ * path (Gemini / Pollinations) when the stream fails.
+ */
+export async function* streamGroqChat(
+  systemPrompt: string,
+  messages: ChatMessage[]
+): AsyncGenerator<string> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) throw new Error("GROQ_API_KEY is not set.");
+  const groq = new Groq({ apiKey });
+  const stream = await groq.chat.completions.create({
+    model: GROQ_MODEL,
+    messages: [
+      { role: "system", content: systemPrompt },
+      ...messages.map((m) => ({ role: m.role, content: m.content })),
+    ],
+    temperature: 0.7,
+    max_tokens: 1500,
+    stream: true,
+  });
+  for await (const chunk of stream) {
+    const delta = chunk.choices[0]?.delta?.content ?? "";
+    if (delta) yield delta;
+  }
 }
 
 async function callGeminiChat(

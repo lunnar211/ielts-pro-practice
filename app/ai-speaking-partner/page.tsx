@@ -13,7 +13,7 @@ import {
   Timer,
   Volume2,
 } from "lucide-react";
-import { NO_VOICE_MESSAGE, waitForVoices } from "@/lib/tts";
+import { NO_VOICE_MESSAGE } from "@/lib/tts";
 import {
   PARTNER_MODE_LABELS,
   type PartnerMode,
@@ -98,6 +98,10 @@ export default function AiSpeakingPartnerPage() {
   const [liveActive, setLiveActive] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Which mode card was tapped — only that card shows "Starting…".
+  // (The old global `busy` flipped ALL FOUR cards at once, which looked
+  // like one tap had clicked every button.)
+  const [startingMode, setStartingMode] = useState<PartnerMode | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceURI, setVoiceURI] = useState("");
   const [rate, setRate] = useState(1);
@@ -134,6 +138,13 @@ export default function AiSpeakingPartnerPage() {
   const maxTurnTimerRef = useRef<number | null>(null);
   const speakFinishRef = useRef<(() => void) | null>(null);
   const speakGenRef = useRef(0);
+  /* Server-voice fallback (<audio> element) and the speak-sentence queue
+     used while a streamed reply is still arriving. */
+  const fallbackAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speakQueueRef = useRef<string[]>([]);
+  const speakQueueActiveRef = useRef(false);
+  const speakQueueDoneRef = useRef<(() => void) | null>(null);
+  const speakQueueGenRef = useRef(0);
 
   /* Refs that async voice-loop callbacks read, so they never see stale
      state from the render that created them. */
@@ -154,23 +165,25 @@ export default function AiSpeakingPartnerPage() {
     busyRef.current = busy;
   }, [busy]);
 
-  /* Load the browser's voices once (Chrome loads them asynchronously). */
+  /* Load the browser's voices, retrying — iOS Safari often returns [] at
+     first and fires voiceschanged late (or never), so a single load is
+     not enough. Never fatal: the server TTS fallback speaks when no
+     browser voice is available. */
   useEffect(() => {
     let cancelled = false;
-    void waitForVoices().then((loaded) => {
-      if (cancelled) return;
-      setVoices(loaded);
-      if (loaded.length === 0) {
-        setNoVoice(true);
-        return;
+    void (async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const loaded = await refreshVoices(1500);
+        if (cancelled) return;
+        if (loaded.length > 0) {
+          setVoices(loaded);
+          setVoiceURI((current) => current || pickPreferredVoice(loaded).voiceURI);
+          return;
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
       }
-      const preferred =
-        loaded.find((v) => v.lang.toLowerCase().startsWith("en-gb")) ??
-        loaded.find((v) => v.lang.toLowerCase().startsWith("en-us")) ??
-        loaded.find((v) => v.lang.toLowerCase().startsWith("en")) ??
-        loaded[0];
-      setVoiceURI(preferred.voiceURI);
-    });
+      if (!cancelled) setVoices([]);
+    })();
     return () => {
       cancelled = true;
     };
@@ -179,7 +192,16 @@ export default function AiSpeakingPartnerPage() {
   /* Stop all audio work when the page is left. */
   useEffect(() => {
     return () => {
+      clearSpeakQueue();
       shutdownAudio();
+      const audio = fallbackAudioRef.current;
+      if (audio) {
+        try {
+          audio.pause();
+        } catch {
+          // Already paused.
+        }
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -231,59 +253,313 @@ export default function AiSpeakingPartnerPage() {
 
   /* ---------- speech output ---------- */
 
-  function speak(text: string, onDone?: () => void) {
-    if (
-      typeof window === "undefined" ||
-      !("speechSynthesis" in window) ||
-      voices.length === 0
-    ) {
-      setNoVoice(true);
-      setSpeaking(false);
-      speakingRef.current = false;
-      onDone?.();
-      return;
-    }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voice = voices.find((v) => v.voiceURI === voiceURI);
-    if (voice) utterance.voice = voice;
-    utterance.lang = "en-GB";
-    utterance.rate = rate;
-    let done = false;
-    // Generation guard: cancel() can fire the previous utterance's
-    // onerror after a new speak() started — a stale finish must never
-    // run (it would restart listening while the new reply is speaking).
-    const gen = ++speakGenRef.current;
-    // Safety net: on some phones onend never fires. Never leave the
-    // conversation stuck in "speaking" — the watchdog ends it.
-    const estimatedMs = Math.max(
-      4000,
-      (text.length / 13) * 1000 / Math.max(rate, 0.5) + 8000
+  /** Best English voice available, preferring en-GB then en-US. */
+  function pickPreferredVoice(
+    loaded: SpeechSynthesisVoice[]
+  ): SpeechSynthesisVoice {
+    return (
+      loaded.find((v) => v.lang.toLowerCase().startsWith("en-gb")) ??
+      loaded.find((v) => v.lang.toLowerCase().startsWith("en-us")) ??
+      loaded.find((v) => v.lang.toLowerCase().startsWith("en")) ??
+      loaded[0]
     );
-    const watchdog = window.setTimeout(finish, estimatedMs);
-    function finish() {
-      if (done || gen !== speakGenRef.current) return;
-      done = true;
-      window.clearTimeout(watchdog);
+  }
+
+  /**
+   * Voices currently available, waiting briefly for the browser to load
+   * them. Re-checked fresh on every call — iOS Safari often returns []
+   * on the first call and fires voiceschanged late (or never), so a
+   * single load at page start is not enough.
+   */
+  function refreshVoices(timeoutMs = 1500): Promise<SpeechSynthesisVoice[]> {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        resolve([]);
+        return;
+      }
+      const synth = window.speechSynthesis;
+      const loaded = synth.getVoices();
+      if (loaded.length > 0) {
+        resolve(loaded);
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        synth.removeEventListener("voiceschanged", finish);
+        resolve(synth.getVoices());
+      };
+      synth.addEventListener("voiceschanged", finish);
+      window.setTimeout(finish, timeoutMs);
+    });
+  }
+
+  /** Remove markdown so the voice does not read asterisks aloud. */
+  function stripMarkdownForSpeech(text: string): string {
+    return text
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[*_#>`~]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getFallbackAudio(): HTMLAudioElement {
+    if (!fallbackAudioRef.current) {
+      fallbackAudioRef.current = new Audio();
+      fallbackAudioRef.current.preload = "auto";
+    }
+    return fallbackAudioRef.current;
+  }
+
+  /** 0.1s of silence as a WAV blob URL (generated, no literal bytes). */
+  function silentWavUrl(): string {
+    const samples = 2400; // 0.1s at 24 kHz
+    const buffer = new ArrayBuffer(44 + samples * 2);
+    const view = new DataView(buffer);
+    const writeString = (offset: number, value: string) => {
+      for (let i = 0; i < value.length; i++) {
+        view.setUint8(offset + i, value.charCodeAt(i));
+      }
+    };
+    writeString(0, "RIFF");
+    view.setUint32(4, 36 + samples * 2, true);
+    writeString(8, "WAVE");
+    writeString(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, 24000, true);
+    view.setUint32(28, 48000, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeString(36, "data");
+    view.setUint32(40, samples * 2, true);
+    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+  }
+
+  /**
+   * iOS Safari only lets a page make sound after a user tap. Play a
+   * silent utterance and a silent audio clip inside the tap, so later
+   * async speech (after a network reply) is allowed to sound. Best
+   * effort — failures are ignored.
+   */
+  function unlockAudioInGesture() {
+    try {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        const synth = window.speechSynthesis;
+        if (typeof synth.resume === "function") synth.resume();
+        const unlock = new SpeechSynthesisUtterance(" ");
+        unlock.volume = 0;
+        synth.speak(unlock);
+      }
+    } catch {
+      // Voice unlock is best-effort; the server fallback covers it.
+    }
+    try {
+      const audio = getFallbackAudio();
+      audio.src = silentWavUrl();
+      const playing = audio.play();
+      if (playing) playing.catch(() => undefined);
+    } catch {
+      // Audio unlock is best-effort.
+    }
+  }
+
+  /**
+   * Speak with the browser's voices. Resolves true when the voice
+   * actually starts (then `finish` runs when it ends), false when it
+   * never starts — iOS can silently swallow speak() calls made outside
+   * a tap — so the caller can fall back to server audio instead of
+   * leaving the student in silence.
+   */
+  function speakViaBrowser(
+    clean: string,
+    loaded: SpeechSynthesisVoice[],
+    gen: number,
+    finish: () => void
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      const voice =
+        loaded.find((v) => v.voiceURI === voiceURI) ??
+        pickPreferredVoice(loaded);
+      if (voice) {
+        utterance.voice = voice;
+        // Use the voice's own language: a hardcoded en-GB made some
+        // en-IN / en-US voices refuse to speak on iPhones.
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = "en-GB";
+      }
+      utterance.rate = rate;
+      let started = false;
+      // Safety net: on some phones onend never fires. Never leave the
+      // conversation stuck in "speaking" — the watchdog ends it.
+      const estimatedMs = Math.max(
+        4000,
+        (clean.length / 13) * 1000 / Math.max(rate, 0.5) + 8000
+      );
+      const watchdog = window.setTimeout(() => {
+        if (gen === speakGenRef.current) finish();
+      }, estimatedMs);
+      const startTimer = window.setTimeout(() => {
+        if (!started) {
+          try {
+            synth.cancel();
+          } catch {
+            // Already stopped.
+          }
+          resolve(false);
+        }
+      }, 2500);
+      speakFinishRef.current = () => {
+        window.clearTimeout(watchdog);
+        window.clearTimeout(startTimer);
+        finish();
+      };
+      utterance.onstart = () => {
+        started = true;
+        setSpeaking(true);
+        speakingRef.current = true;
+        resolve(true);
+      };
+      utterance.onend = () => {
+        window.clearTimeout(watchdog);
+        window.clearTimeout(startTimer);
+        if (gen === speakGenRef.current) finish();
+      };
+      utterance.onerror = () => {
+        window.clearTimeout(watchdog);
+        window.clearTimeout(startTimer);
+        if (!started) {
+          resolve(false);
+        } else if (gen === speakGenRef.current) {
+          finish();
+        }
+      };
+      synth.speak(utterance);
+    });
+  }
+
+  /**
+   * Speak with the server TTS fallback (/api/ai/speak, Gemini voice).
+   * Used when the browser has no voices, or browser speech never
+   * starts. Resolves true when the audio played, false on any failure.
+   */
+  async function speakViaServer(
+    clean: string,
+    gen: number,
+    finish: () => void
+  ): Promise<boolean> {
+    try {
+      const res = await fetch("/api/ai/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean }),
+      });
+      if (!res.ok || gen !== speakGenRef.current) return false;
+      const blob = await res.blob();
+      if (gen !== speakGenRef.current) return false;
+      const url = URL.createObjectURL(blob);
+      const audio = getFallbackAudio();
+      audio.src = url;
+      setSpeaking(true);
+      speakingRef.current = true;
+      speakFinishRef.current = () => {
+        try {
+          audio.pause();
+        } catch {
+          // Already paused.
+        }
+        URL.revokeObjectURL(url);
+        finish();
+      };
+      const finished = new Promise<boolean>((resolve) => {
+        const done = (ok: boolean) => {
+          audio.onended = null;
+          audio.onerror = null;
+          URL.revokeObjectURL(url);
+          resolve(ok);
+        };
+        audio.onended = () => {
+          if (gen === speakGenRef.current) finish();
+          done(true);
+        };
+        audio.onerror = () => done(false);
+      });
+      try {
+        await audio.play();
+      } catch {
+        URL.revokeObjectURL(url);
+        return false;
+      }
+      return await finished;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Speak one reply aloud, then call onDone. Browser voices first
+   * (re-checked fresh every time), server TTS when the browser has no
+   * voice or its speech never starts, and only then give up — with a
+   * plain message instead of silence.
+   */
+  function speak(text: string, onDone?: () => void) {
+    void speakAsync(text, onDone);
+  }
+
+  async function speakAsync(text: string, onDone?: () => void) {
+    const gen = ++speakGenRef.current;
+    const clean = stripMarkdownForSpeech(text);
+    let finished = false;
+    const finish = () => {
+      if (finished || gen !== speakGenRef.current) return;
+      finished = true;
       speakFinishRef.current = null;
       setSpeaking(false);
       speakingRef.current = false;
       onDone?.();
-    }
-    speakFinishRef.current = finish;
-    utterance.onstart = () => {
-      setSpeaking(true);
-      speakingRef.current = true;
     };
-    utterance.onend = finish;
-    utterance.onerror = finish;
-    synth.speak(utterance);
+    speakFinishRef.current = finish;
+    if (!clean) {
+      finish();
+      return;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const loaded = await refreshVoices(1500);
+      if (gen !== speakGenRef.current) return;
+      if (loaded.length > 0) {
+        setVoices(loaded);
+        setVoiceURI((current) => current || pickPreferredVoice(loaded).voiceURI);
+        const started = await speakViaBrowser(clean, loaded, gen, finish);
+        if (gen !== speakGenRef.current) return;
+        if (started) return; // finish() runs when the voice ends
+      }
+    }
+    const serverOk = await speakViaServer(clean, gen, finish);
+    if (gen !== speakGenRef.current) return;
+    if (serverOk) return; // finish() runs when the audio ends
+    // Nothing could speak — say so plainly and keep the conversation
+    // alive instead of leaving the student in silence.
+    setNoVoice(true);
+    finish();
   }
 
   function stopSpeaking() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+    }
+    const audio = fallbackAudioRef.current;
+    if (audio) {
+      try {
+        audio.pause();
+      } catch {
+        // Already paused.
+      }
     }
     const finish = speakFinishRef.current;
     speakFinishRef.current = null;
@@ -293,6 +569,72 @@ export default function AiSpeakingPartnerPage() {
       setSpeaking(false);
       speakingRef.current = false;
     }
+  }
+
+  /* ---------- speak queue (streaming replies) ---------- */
+
+  /** Drop any queued sentences (new talk, live talk ended, interrupt). */
+  function clearSpeakQueue() {
+    speakQueueGenRef.current++;
+    speakQueueRef.current = [];
+    speakQueueActiveRef.current = false;
+    speakQueueDoneRef.current = null;
+  }
+
+  /** Speak queued sentences one after another; onAllDone runs when the
+      queue drains. */
+  function pumpSpeakQueue() {
+    if (speakQueueActiveRef.current) return;
+    const gen = speakQueueGenRef.current;
+    const next = speakQueueRef.current.shift();
+    if (!next) {
+      const done = speakQueueDoneRef.current;
+      speakQueueDoneRef.current = null;
+      done?.();
+      return;
+    }
+    speakQueueActiveRef.current = true;
+    speak(next, () => {
+      speakQueueActiveRef.current = false;
+      if (gen !== speakQueueGenRef.current) return; // queue was cleared
+      pumpSpeakQueue();
+    });
+  }
+
+  /** Queue one sentence and start speaking when the queue is idle. */
+  function queueSpeakSentence(sentence: string) {
+    const trimmed = sentence.trim();
+    if (!trimmed) return;
+    speakQueueRef.current.push(trimmed);
+    pumpSpeakQueue();
+  }
+
+  /** Call when the reply is fully received: run onAllDone once the
+      queued sentences have all been spoken. */
+  function finishSpeakQueue(onAllDone: () => void) {
+    speakQueueDoneRef.current = onAllDone;
+    pumpSpeakQueue();
+  }
+
+  /**
+   * Split streamed text into complete sentences. Returns the sentences
+   * found and the still-unfinished tail (plus how many characters were
+   * consumed, so the caller never queues the same sentence twice).
+   */
+  function extractSentences(buffer: string): {
+    sentences: string[];
+    rest: string;
+    consumed: number;
+  } {
+    const sentences: string[] = [];
+    const re = /[^.!?]+[.!?]+["')\]]?/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(buffer)) !== null) {
+      sentences.push(match[0].trim());
+      lastIndex = re.lastIndex;
+    }
+    return { sentences, rest: buffer.slice(lastIndex), consumed: lastIndex };
   }
 
   /* ---------- live-talk engine ---------- */
@@ -432,6 +774,7 @@ export default function AiSpeakingPartnerPage() {
 
   /** End the hands-free loop (keeps the conversation open). */
   function endLiveTalk() {
+    clearSpeakQueue();
     liveActiveRef.current = false;
     setLiveActive(false);
     emptyTurnsRef.current = 0;
@@ -624,14 +967,156 @@ export default function AiSpeakingPartnerPage() {
       return;
     }
     if (speakingRef.current) {
-      // Interrupt the AI: stop its voice and listen.
+      // Interrupt the AI: clear the queued sentences first so the
+      // speak-end callback does not start the next one, stop its voice,
+      // then listen.
+      clearSpeakQueue();
       stopSpeaking();
+      if (liveActiveRef.current) startRecordingTurn();
       return;
     }
     endLiveTalk();
   }
 
   /* ---------- conversation ---------- */
+
+  /**
+   * Read a streamed (SSE) chat reply. Calls onDelta with the full text
+   * so far after every chunk. Throws when the stream is unavailable or
+   * fails — the caller falls back to the normal JSON reply.
+   */
+  async function streamChatReply(args: {
+    action: "start" | "chat";
+    mode: PartnerMode;
+    history?: ChatMsg[];
+    message?: string;
+    onDelta: (fullText: string) => void;
+  }): Promise<string> {
+    const res = await fetch("/api/ai/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: args.action,
+        mode: args.mode,
+        history: args.history ?? [],
+        message: args.message,
+        stream: true,
+      }),
+    });
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!res.ok || !contentType.includes("text/event-stream") || !res.body) {
+      throw new Error("STREAM_UNAVAILABLE");
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let full = "";
+    let gotDone = false;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx: number;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const eventText = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        const line = eventText
+          .split("\n")
+          .find((l) => l.startsWith("data:"));
+        if (!line) continue;
+        const payload = line.slice(5).trim();
+        if (!payload) continue;
+        let data: { delta?: string; done?: boolean; error?: string };
+        try {
+          data = JSON.parse(payload);
+        } catch {
+          continue;
+        }
+        if (data.error) throw new Error("STREAM_FAILED");
+        if (data.delta) {
+          full += data.delta;
+          args.onDelta(full);
+        }
+        if (data.done) gotDone = true;
+      }
+    }
+    if (!gotDone && full.length === 0) throw new Error("STREAM_EMPTY");
+    return full;
+  }
+
+  function apiErrorOf(error: unknown): { error: string; message: string } | null {
+    if (!error || typeof error !== "object") return null;
+    const record = error as Record<string, unknown>;
+    if (typeof record.error === "string" && typeof record.message === "string") {
+      return { error: record.error, message: record.message };
+    }
+    return null;
+  }
+
+  /**
+   * One chat reply, streamed when possible so the first sentence can be
+   * spoken while the rest is still generating. Falls back to the normal
+   * JSON reply when streaming is unavailable; if a stream dies
+   * mid-reply, keeps the text that already arrived instead of failing.
+   */
+  async function getChatReply(args: {
+    action: "start" | "chat";
+    mode: PartnerMode;
+    history?: ChatMsg[];
+    message?: string;
+    onDelta?: (fullText: string) => void;
+  }): Promise<{ reply: string; provider?: string }> {
+    let streamedText = "";
+    let sawDelta = false;
+    try {
+      const text = await streamChatReply({
+        ...args,
+        onDelta: (full) => {
+          streamedText = full;
+          sawDelta = true;
+          args.onDelta?.(full);
+        },
+      });
+      return { reply: text, provider: "groq" };
+    } catch {
+      if (sawDelta && streamedText.trim()) {
+        return { reply: streamedText };
+      }
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: args.action,
+          mode: args.mode,
+          history: args.history ?? [],
+          message: args.message,
+        }),
+      });
+      const data = (await res.json()) as {
+        reply?: string;
+        provider?: string;
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        const err = new Error(data.message ?? "The AI partner is unavailable.");
+        (err as Error & { apiError?: { error: string; message: string } }).apiError =
+          data.error
+            ? { error: data.error, message: data.message ?? "" }
+            : undefined;
+        throw err;
+      }
+      return { reply: data.reply ?? "", provider: data.provider };
+    }
+  }
+
+  /** Queue a whole reply's sentences, then run onAllDone once spoken. */
+  function speakReplyText(reply: string, onAllDone: () => void) {
+    const { sentences, rest } = extractSentences(reply);
+    sentences.forEach((sentence) => queueSpeakSentence(sentence));
+    if (rest.trim()) queueSpeakSentence(rest);
+    finishSpeakQueue(onAllDone);
+  }
 
   function handleApiError(data: { error?: string; message?: string }) {
     if (data.error === "AI_MARKING_NOT_CONFIGURED") {
@@ -649,10 +1134,14 @@ export default function AiSpeakingPartnerPage() {
   }
 
   async function startConversation(chosenMode: PartnerMode) {
+    // iOS only lets a page make sound after a tap — unlock audio here,
+    // inside the tap, so the AI's voice can play after the network reply.
+    unlockAudioInGesture();
     setMode(chosenMode);
     modeRef.current = chosenMode;
     setBusy(true);
     busyRef.current = true;
+    setStartingMode(chosenMode);
     setNotConfigured(false);
     setAiError("");
     setMicError("");
@@ -670,41 +1159,53 @@ export default function AiSpeakingPartnerPage() {
       liveActiveRef.current = true;
       setLiveActive(true);
     }
+    // Show the conversation now so the greeting appears as it streams in.
+    setPhase("chatting");
     try {
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "start", mode: chosenMode }),
+      let consumed = 0;
+      const { reply: first } = await getChatReply({
+        action: "start",
+        mode: chosenMode,
+        onDelta: (full) => {
+          messagesRef.current = [{ role: "assistant", text: full }];
+          setMessages(messagesRef.current);
+          const { sentences, consumed: used } = extractSentences(
+            full.slice(consumed)
+          );
+          sentences.forEach((sentence) => queueSpeakSentence(sentence));
+          consumed += used;
+        },
       });
-      const data = (await res.json()) as {
-        reply?: string;
-        error?: string;
-        message?: string;
-      };
-      if (!res.ok) {
-        endLiveTalk();
-        handleApiError(data);
-        return;
-      }
-      const first = data.reply ?? "";
       messagesRef.current = [{ role: "assistant", text: first }];
       setMessages(messagesRef.current);
-      setPhase("chatting");
       if (chosenMode === "part2") {
         // Part 2 needs its 1-minute prep first — the live loop starts
         // when the talk stage begins (see the effect above).
         liveActiveRef.current = false;
         setLiveActive(false);
       }
-      speak(first, resumeLive);
-    } catch {
+      const tail = first.slice(consumed).trim();
+      if (tail) queueSpeakSentence(tail);
+      finishSpeakQueue(resumeLive);
+    } catch (error) {
       endLiveTalk();
-      setAiError(
-        "Could not reach the AI partner — check your connection and try again."
+      setPhase("pick");
+      setMessages([]);
+      messagesRef.current = [];
+      const apiError = apiErrorOf(
+        (error as Error & { apiError?: unknown }).apiError ?? error
       );
+      if (apiError) {
+        handleApiError(apiError);
+      } else {
+        setAiError(
+          "Could not reach the AI partner — check your connection and try again."
+        );
+      }
     } finally {
       busyRef.current = false;
       setBusy(false);
+      setStartingMode(null);
     }
   }
 
@@ -718,41 +1219,48 @@ export default function AiSpeakingPartnerPage() {
     setBusy(true);
     setAiError("");
     try {
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "chat",
-          mode: currentMode,
-          // Prior turns only — the server appends `message` itself, so
-          // sending `next` here would deliver the new turn twice.
-          history: messagesRef.current.slice(0, -1),
-          message: text,
-        }),
+      let consumed = 0;
+      const { reply } = await getChatReply({
+        action: "chat",
+        mode: currentMode,
+        // Prior turns only — the server appends `message` itself, so
+        // sending `next` here would deliver the new turn twice.
+        history: messagesRef.current.slice(0, -1),
+        message: text,
+        onDelta: (full) => {
+          const withReply: ChatMsg[] = [
+            ...next,
+            { role: "assistant", text: full },
+          ];
+          messagesRef.current = withReply;
+          setMessages(withReply);
+          const { sentences, consumed: used } = extractSentences(
+            full.slice(consumed)
+          );
+          sentences.forEach((sentence) => queueSpeakSentence(sentence));
+          consumed += used;
+        },
       });
-      const data = (await res.json()) as {
-        reply?: string;
-        error?: string;
-        message?: string;
-      };
-      if (!res.ok) {
-        handleApiError(data);
-        // Keep the conversation alive: listen again.
-        if (liveActiveRef.current) startRecordingTurn();
-        return;
-      }
-      const reply = data.reply ?? "";
       const withReply: ChatMsg[] = [
         ...next,
         { role: "assistant", text: reply },
       ];
       messagesRef.current = withReply;
       setMessages(withReply);
-      speak(reply, resumeLive);
-    } catch {
-      setAiError(
-        "Could not reach the AI partner — check your connection and try again."
+      const tail = reply.slice(consumed).trim();
+      if (tail) queueSpeakSentence(tail);
+      finishSpeakQueue(resumeLive);
+    } catch (error) {
+      const apiError = apiErrorOf(
+        (error as Error & { apiError?: unknown }).apiError ?? error
       );
+      if (apiError) {
+        handleApiError(apiError);
+      } else {
+        setAiError(
+          "Could not reach the AI partner — check your connection and try again."
+        );
+      }
       if (liveActiveRef.current) startRecordingTurn();
     } finally {
       busyRef.current = false;
@@ -926,7 +1434,7 @@ export default function AiSpeakingPartnerPage() {
                   disabled={busy}
                   className="btn-primary mt-4 w-full"
                 >
-                  {busy ? "Starting…" : "Start talking"}
+                  {startingMode === item.mode ? "Starting…" : "Start talking"}
                 </button>
               </article>
             ))}
@@ -1047,6 +1555,12 @@ export default function AiSpeakingPartnerPage() {
                   </option>
                 ))}
               </select>
+              {voiceOptions.length === 0 && (
+                <p className="mt-1 text-sm text-muted dark:text-mutedDark">
+                  No voices in this browser — the AI will still speak using
+                  the built-in server voice.
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="ai-rate" className="label">

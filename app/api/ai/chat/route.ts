@@ -4,6 +4,7 @@ import {
   callExaminerJSON,
   checkRateLimit,
   clampHalfBand,
+  streamGroqChat,
   type ChatMessage,
 } from "@/lib/ai";
 import {
@@ -212,6 +213,51 @@ export async function POST(request: NextRequest) {
         );
       }
       messages = [...history, { role: "user", content: message }];
+    }
+
+    // Streaming (SSE): when the client asks for it and Groq is available,
+    // send each text delta as it arrives so the first sentence can be
+    // spoken while the rest is still generating. Any stream failure falls
+    // through to the normal non-streaming reply below (Gemini / Pollinations
+    // included), so the client never gets less than the old behaviour.
+    if (payload.stream === true && process.env.GROQ_API_KEY) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          try {
+            for await (const delta of streamGroqChat(
+              systemPrompt,
+              messages
+            )) {
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({ delta })}\n\n`
+                )
+              );
+            }
+            controller.enqueue(
+              encoder.encode(
+                `data: ${JSON.stringify({ done: true, provider: "groq" })}\n\n`
+              )
+            );
+          } catch {
+            controller.enqueue(
+              encoder.encode(
+                `data: ${JSON.stringify({ error: "STREAM_FAILED" })}\n\n`
+              )
+            );
+          } finally {
+            controller.close();
+          }
+        },
+      });
+      return new Response(stream, {
+        headers: {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache",
+          Connection: "keep-alive",
+        },
+      });
     }
 
     const result = await callChatText(systemPrompt, messages);
