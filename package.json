@@ -1,1 +1,42 @@
-{"dependencies":{"@google/generative-ai":"^0.21.0","@supabase/ssr":"^0.5.2","@supabase/supabase-js":"^2.45.4","groq-sdk":"^0.9.1","jspdf":"^2.5.2","lucide-react":"^0.454.0","next":"14.2.18","next-themes":"^0.3.0","react":"^18.3.1","react-dom":"^18.3.1","recharts":"^2.13.0","tesseract.js":"^5.1.1"},"devDependencies":{"@types/node":"^20.16.0","@types/react":"^18.3.11","@types/react-dom":"^18.3.0","autoprefixer":"^10.4.20","eslint":"^8.57.1","eslint-config-next":"14.2.18","postcss":"^8.4.47","tailwindcss":"^3.4.14","typescript":"^5.6.3"},"name":"ielts-pro-practice","private":true,"scripts":{"build":"next build","dev":"next dev","lint":"next lint","start":"next start"},"version":"0.1.0"}
+{
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@google/generative-ai": "^0.21.0",
+    "@supabase/ssr": "^0.5.2",
+    "@supabase/supabase-js": "^2.45.4",
+    "groq-sdk": "^0.9.1",
+    "jspdf": "^2.5.2",
+    "lucide-react": "^0.454.0",
+    "next": "14.2.18",
+    "next-themes": "^0.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.13.0",
+    "tesseract.js": "^5.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@types/node": "^20.16.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "14.2.18",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3"
+  },
+  "name": "ielts-pro-practice",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "lint": "next lint",
+    "start": "next start",
+    "assets": "@capacitor/assets generate --ios --android"
+  },
+  "version": "0.1.0"
+}

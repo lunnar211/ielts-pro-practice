@@ -255,3 +255,53 @@ shown here are estimates: Listening and Reading are marked against the sample
 tests' answer keys, while Writing and Speaking bands are AI estimates for
 practice only, not an official IELTS result. The sample tests are original
 practice content written for this site.
+
+## Install as an app (PWA) + native apps (Capacitor)
+
+The apps are the SAME website — nothing is rewritten or duplicated.
+The PWA installs from the browser; the Capacitor apps wrap the live site
+(`https://ielts-pro-practice.vercel.app`) in a native shell.
+
+### Install on Android (PWA, no download needed)
+
+1. Open https://ielts-pro-practice.vercel.app in Chrome.
+2. Tap the **Install app** banner at the bottom (or Chrome menu →
+   **Install app** / **Add to Home screen**).
+3. The app opens full-screen from the home screen, works offline for
+   pages already visited, and stays the same website.
+
+### Install on iPhone / iPad (PWA, no App Store needed)
+
+1. Open https://ielts-pro-practice.vercel.app in **Safari**.
+2. Tap **Share** (the square with an arrow), then **Add to Home Screen**.
+3. Tap **Add**. The app icon opens the site full-screen.
+
+### Native apps (Capacitor)
+
+- `capacitor.config.ts` points `server.url` at the live site, so the
+  native apps always show the current website.
+- Native icons/splash come from `assets/icon.png` + `assets/splash.png`
+  (`npm run assets` regenerates them with `@capacitor/assets`).
+- After changing the site, run `npx cap sync` — no code changes needed.
+
+### Building the native apps
+
+**Android APK/AAB** — needs JDK 17 + Android SDK 34 (Android Studio):
+
+```bash
+npx cap sync android
+cd android
+./gradlew assembleDebug   # APK: android/app/build/outputs/apk/debug/app-debug.apk
+./gradlew bundleRelease   # AAB for Google Play (needs a release keystore)
+```
+
+**iOS (App Store)** — needs a Mac with Xcode; it CANNOT be built on Linux:
+
+```bash
+npx cap sync ios
+npx cap open ios          # pick a team in Signing & Capabilities,
+                          # then Product > Archive > Distribute App
+```
+
+A Google Play / Apple developer account is needed only to publish to the
+stores; the PWA install above needs no account at all.

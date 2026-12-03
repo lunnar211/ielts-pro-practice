@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DM_Sans, Nunito } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
+import PwaInstall from "@/components/PwaInstall";
 import "./globals.css";
 
 // Warm-classroom typography, site-wide: Nunito for headings, DM Sans
@@ -20,12 +21,33 @@ const dmSans = DM_Sans({
 
 export const viewport: Viewport = {
   viewportFit: "cover",
+  // Warm-classroom teal: browser chrome / status bar colour on mobile.
+  themeColor: "#0F766E",
 };
 
 export const metadata: Metadata = {
   title: "IELTS Pro Practice — Free IELTS mock tests & AI marking",
   description:
     "Practice Listening, Reading, Writing and Speaking with full IELTS mock tests, instant band scores and AI feedback. Free tier, no card required.",
+  // PWA: installable on iOS and Android, same website behind the app.
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "IELTS Pro",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
 };
 
 const FOOTER_LINKS = [
@@ -47,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="min-h-screen bg-paper font-body text-ink dark:bg-paperDark dark:text-inkDark">
             {children}
           </main>
+          <PwaInstall />
           <footer className="bg-chalk text-chalkText">
             <div className="mx-auto max-w-6xl px-4 py-10">
               <p className="font-display text-lg font-extrabold">

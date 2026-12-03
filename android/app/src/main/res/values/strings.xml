@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IELTS Pro Practice</string>
+    <string name="title_activity_main">IELTS Pro Practice</string>
+    <string name="package_name">com.dipeshkarki.ieltspropractice</string>
+    <string name="custom_url_scheme">com.dipeshkarki.ieltspropractice</string>
+</resources>
