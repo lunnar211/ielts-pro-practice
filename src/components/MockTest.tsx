@@ -8,6 +8,7 @@ import SpeakingExam from "@/components/SpeakingExam";
 import WritingExam from "@/components/WritingExam";
 import { overallBand } from "@/lib/bands";
 import { MOCK_PREFIX } from "@/lib/attempts";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { IELTSTest } from "@/lib/types";
 
 const STEPS = [
@@ -26,7 +27,7 @@ export default function MockTest({ test }: { test: IELTSTest }) {
   const bandsRef = useRef<Partial<Record<ModuleKey, number>>>({});
 
   const handleComplete = useCallback(
-    (result: ModuleResult) => {
+    async (result: ModuleResult) => {
       const next = { ...bandsRef.current, [result.module]: result.band };
       bandsRef.current = next;
       setBands(next);
@@ -55,6 +56,28 @@ export default function MockTest({ test }: { test: IELTSTest }) {
           );
         } catch {
           // The per-module attempts are already saved; the mock summary is a bonus.
+        }
+        // Logged-in users: also save the mock summary to the account, so
+        // it appears in the dashboard alongside the module attempts.
+        try {
+          if (isSupabaseConfigured()) {
+            const supabase = createClient();
+            const {
+              data: { session },
+            } = await supabase.auth.getSession();
+            if (session?.user) {
+              await supabase.from("test_attempts").insert({
+                user_id: session.user.id,
+                test_id: test.id,
+                module: "mock",
+                band: overall,
+                answers: {},
+                feedback: { bands: next },
+              });
+            }
+          }
+        } catch {
+          // Local copy above is the backup; a failed account save is not fatal.
         }
         setFinished(true);
         return;

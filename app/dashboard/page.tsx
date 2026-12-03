@@ -70,11 +70,18 @@ export default function DashboardPage() {
             ]);
             if (cancelled) return;
             if (!attemptRows.error && attemptRows.data) {
-              setAttempts(
-                (attemptRows.data as Record<string, unknown>[]).map(
-                  parseSupabaseAttempt
-                )
+              const remote = (
+                attemptRows.data as Record<string, unknown>[]
+              ).map(parseSupabaseAttempt);
+              // Logged-in users also keep device-only attempts (saved
+              // while logged out, or when the account save failed) —
+              // show both, newest first. The two stores are disjoint by
+              // construction (an attempt is saved to exactly one), so no
+              // dedupe is needed.
+              const merged = [...remote, ...loadLocalAttempts()].sort((a, b) =>
+                a.createdAt < b.createdAt ? 1 : -1
               );
+              setAttempts(merged);
             }
             const profileBand = Number(
               (profile.data as { target_band?: unknown } | null)?.target_band
@@ -238,14 +245,15 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-2xl font-bold text-ink dark:text-inkDark">Dashboard</h1>
       <p className="mt-1 text-sm text-muted dark:text-mutedDark">
-        Attempts saved on this device. Everything is free — no account needed.
+        Your attempts appear here after you finish a test. Everything is
+        free — no account needed.
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Latest overall band" value={formatBand(latestOverall)} />
         <StatCard label="Best module band" value={formatBand(bestBand)} />
         <StatCard label="Day streak" value={String(streak)} />
-        <StatCard label="Attempts" value={String(moduleAttempts.length)} />
+        <StatCard label="Attempts" value={String(attempts.length)} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">

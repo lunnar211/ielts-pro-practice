@@ -151,6 +151,15 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+  if (text.length > 20000) {
+    return NextResponse.json(
+      {
+        error: "INVALID_REQUEST",
+        message: "That answer is too long to mark — keep it under 20000 characters.",
+      },
+      { status: 400 }
+    );
+  }
 
   const test = testId ? getTest(testId) : undefined;
   const minWords = task === "task1" ? test?.writing.task1.minWords ?? 150 : test?.writing.task2.minWords ?? 250;

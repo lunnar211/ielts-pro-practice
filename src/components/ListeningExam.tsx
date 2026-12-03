@@ -61,6 +61,9 @@ export default function ListeningExam({
     sectionId: string;
     message: string;
   } | null>(null);
+  // True once this browser proves it has no voice at all: no section can
+  // ever play, so the transfer gate must not wait on playback (BUG-4).
+  const [ttsUnavailable, setTtsUnavailable] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const furthestTimeRef = useRef(0);
@@ -69,7 +72,12 @@ export default function ListeningExam({
   const ttsWatchdogRef = useRef<number | null>(null);
 
   const sections = test.listening.sections;
-  const allPlayed = sections.every((s) => played[s.id]);
+  // All sections played — or this browser has no voice at all, in which
+  // case playback is impossible and the student answers from the
+  // transcripts instead of waiting 30 minutes.
+  const allPlayed = sections.every(
+    (s) => played[s.id] || ttsUnavailable
+  );
   const answeredCount = Object.values(answers).filter(
     (a) => a.trim().length > 0
   ).length;
@@ -122,29 +130,33 @@ export default function ListeningExam({
       try {
         if (isSupabaseConfigured()) {
           const supabase = createClient();
-          const { error } = await supabase
-            .from("test_attempts")
-            .insert(payload);
-          if (error) throw error;
-          setSaveNote("Attempt saved.");
-        } else {
-          window.localStorage.setItem(
-            localKey,
-            JSON.stringify({ ...payload, savedAt: new Date().toISOString() })
-          );
-          setSaveNote("Attempt saved on this device.");
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (session?.user) {
+            // RLS requires auth.uid() = user_id — without it the insert
+            // fails and the attempt silently fell back to local storage.
+            const { error } = await supabase.from("test_attempts").insert({
+              user_id: session.user.id,
+              test_id: test.id,
+              ...payload,
+            });
+            if (error) throw error;
+            setSaveNote("Attempt saved to your account.");
+            return;
+          }
         }
       } catch {
-        // Never crash the results view: fall back to local storage.
-        try {
-          window.localStorage.setItem(
-            localKey,
-            JSON.stringify({ ...payload, savedAt: new Date().toISOString() })
-          );
-          setSaveNote("Attempt saved on this device.");
-        } catch {
-          setSaveNote("Could not save this attempt.");
-        }
+        // Fall through to the localStorage backup below.
+      }
+      try {
+        window.localStorage.setItem(
+          localKey,
+          JSON.stringify({ ...payload, savedAt: new Date().toISOString() })
+        );
+        setSaveNote("Attempt saved on this device.");
+      } catch {
+        setSaveNote("Could not save this attempt.");
       }
     },
     [answers, test.id]
@@ -205,8 +217,13 @@ export default function ListeningExam({
   const playWithTts = useCallback(async (section: ListeningSection) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       setTtsError({ sectionId: section.id, message: NO_VOICE_MESSAGE });
+      setTtsUnavailable(true);
       return;
     }
+    // Claim the slot synchronously, BEFORE awaiting voices: otherwise a
+    // second tap during the voices wait slips past the playingId guard
+    // in playSection and two sections speak at once.
+    setPlayingId(section.id);
     const synth = window.speechSynthesis;
     synth.cancel();
     // Chrome reports no voices until they finish loading; wait briefly,
@@ -216,7 +233,16 @@ export default function ListeningExam({
     // stays "Not played yet" with no explanation.
     const voices = await waitForVoices();
     if (voices.length === 0) {
-      setTtsError({ sectionId: section.id, message: NO_VOICE_MESSAGE });
+      setPlayingId(null);
+      // No voice can ever play in this browser: do not trap the student
+      // behind the transfer gate — the transcripts are in the review at
+      // the end, and transfer is allowed (see allPlayed).
+      setTtsUnavailable(true);
+      setTtsError({
+        sectionId: section.id,
+        message:
+          "This browser has no voice, so the audio cannot play. Read the transcript in the review at the end and answer from it — you can still start answer transfer.",
+      });
       return;
     }
     setTtsError(null);
@@ -620,6 +646,12 @@ export default function ListeningExam({
           <p className="text-sm text-muted dark:text-mutedDark">
             Play all 4 sections to start transfer time early — or wait for the
             30-minute clock to finish.
+          </p>
+        )}
+        {phase === "listening" && ttsUnavailable && (
+          <p className="text-sm text-muted dark:text-mutedDark">
+            Audio is not available in this browser — read the transcripts in
+            the review at the end and answer from them.
           </p>
         )}
         {phase === "transfer" && (

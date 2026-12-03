@@ -145,6 +145,15 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+  if (transcript.length > 20000) {
+    return NextResponse.json(
+      {
+        error: "INVALID_REQUEST",
+        message: "That transcript is too long to mark — keep it under 20000 characters.",
+      },
+      { status: 400 }
+    );
+  }
 
   const result = await callExaminerJSON(
     SPEAKING_SYSTEM_PROMPT,

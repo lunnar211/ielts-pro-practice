@@ -86,7 +86,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/practice" className="btn-primary min-h-[52px] px-7 text-base">
-              Take a free sample test <ArrowRight className="h-4 w-4" />
+              Take a practice test <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/practice" className="btn-secondary min-h-[52px] px-7 text-base">
               Browse all practice tests
@@ -179,15 +179,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sample test CTA */}
+      {/* Practice CTA */}
       <section className="mx-auto max-w-6xl px-4 py-16 text-center">
-        <h2 className="text-2xl font-extrabold sm:text-3xl">Try a sample test now</h2>
+        <h2 className="text-2xl font-extrabold sm:text-3xl">Try a practice test now</h2>
         <p className="mx-auto mt-3 max-w-xl text-muted dark:text-mutedDark">
-          Ten minutes, a taste of each module, and an estimated band — no
+          Four modules, real test questions, and an estimated band — no
           account needed to start.
         </p>
         <Link href="/practice" className="btn-primary mt-6 min-h-[52px] px-7 text-base">
-          Start the sample test <ArrowRight className="h-4 w-4" />
+          Start a practice test <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
 

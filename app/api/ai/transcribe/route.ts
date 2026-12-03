@@ -83,7 +83,9 @@ export async function POST(request: NextRequest) {
     );
   }
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (extension && !ALLOWED_EXTENSIONS.includes(extension)) {
+  // Extensionless files are rejected too: without one there is no way to
+  // tell Groq what format the audio is.
+  if (!ALLOWED_EXTENSIONS.includes(extension)) {
     return NextResponse.json(
       {
         error: "INVALID_REQUEST",

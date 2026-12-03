@@ -185,6 +185,9 @@ export default function WritingExam({
   const [secondsLeft, setSecondsLeft] = useState(EXAM_SECONDS);
   const [submitted, setSubmitted] = useState(false);
   const [marking, setMarking] = useState(false);
+  // True once the clock reaches 0:00 — if the automatic submit then
+  // fails, the exam must say so plainly instead of sitting unsubmitted.
+  const [timeUp, setTimeUp] = useState(false);
   const [result1, setResult1] = useState<TaskResult | null>(null);
   const [result2, setResult2] = useState<TaskResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -337,6 +340,7 @@ export default function WritingExam({
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           window.clearInterval(interval);
+          setTimeUp(true);
           void submitRef.current();
           return 0;
         }
@@ -616,6 +620,12 @@ export default function WritingExam({
             {task2Min} words. Both answers are sent for AI marking when you
             submit.
           </p>
+          {timeUp && !submitted && !marking && (
+            <p className="mt-3 text-sm font-semibold text-[#B91C1C] dark:text-[#FCA5A5]">
+              Time is up — your answers were not submitted. Tap “Submit for
+              marking” below to try again.
+            </p>
+          )}
           {!confirming ? (
             <button
               type="button"

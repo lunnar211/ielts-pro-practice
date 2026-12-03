@@ -273,6 +273,10 @@ export function buildQuizQuestions(count: number): QuizQuestion[] {
         if (distractors.size >= 3) break;
         if (syn === correct) continue;
         if (word.synonyms.includes(syn)) continue;
+        // Never offer the target word itself as a distractor: it is a
+        // synonym of other words (e.g. "improve" in "develop"'s list),
+        // and picking it would be marked wrong.
+        if (syn === word.word) continue;
         distractors.add(syn);
       }
     }

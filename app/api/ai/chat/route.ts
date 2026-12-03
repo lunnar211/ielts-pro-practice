@@ -60,10 +60,13 @@ function parseHistory(value: unknown): ChatMessage[] {
     })
     .map((entry) => ({
       role: entry.role as "user" | "assistant",
-      content:
+      // Bound each turn: the model only ever needs the words, and an
+      // unbounded history would let one request carry megabytes.
+      content: (
         typeof entry.content === "string"
           ? entry.content
-          : (entry.text as string),
+          : (entry.text as string)
+      ).slice(0, 5000),
     }))
     .slice(-12);
 }
@@ -208,6 +211,17 @@ export async function POST(request: NextRequest) {
           {
             error: "INVALID_REQUEST",
             message: "Say something first — tap the microphone and talk.",
+          },
+          { status: 400 }
+        );
+      }
+      // A spoken turn is a few sentences; bound the input so one request
+      // cannot carry megabytes into the model.
+      if (message.length > 5000) {
+        return NextResponse.json(
+          {
+            error: "INVALID_REQUEST",
+            message: "That message is too long — keep it under 5000 characters.",
           },
           { status: 400 }
         );
