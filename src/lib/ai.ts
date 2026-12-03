@@ -28,9 +28,9 @@ export const AI_QUOTA_MESSAGE =
 export const AI_ERROR_MESSAGE =
   "AI marking is unavailable right now — please try again in a few minutes.";
 
-const GROQ_MODEL = "llama-3.3-70b-versatile";
-const GEMINI_MODEL = "gemini-1.5-flash";
-const GEMINI_CHAT_MODEL = "gemini-2.0-flash";
+const GROQ_MODEL = "openai/gpt-oss-20b";
+const GEMINI_MODEL = "gemini-3.8-flash";
+const GEMINI_CHAT_MODEL = "gemini-3.8-flash";
 
 function isRateLimitError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
@@ -130,7 +130,7 @@ async function callGroqChat(
       ...messages.map((m) => ({ role: m.role, content: m.content })),
     ],
     temperature: 0.7,
-    max_tokens: 300,
+    max_tokens: 800,
   });
   const content = completion.choices[0]?.message?.content ?? "";
   if (!content.trim()) throw new Error("Groq returned an empty reply.");
