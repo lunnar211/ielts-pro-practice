@@ -503,8 +503,6 @@ export default function ListeningExam({
               {!section.audioUrl && (
                 <p className="mt-2 text-sm text-muted dark:text-mutedDark">
                   Practice audio — text-to-speech reading of the transcript.
-                  Upload a real recording in the Admin panel for the full exam
-                  experience.
                 </p>
               )}
               {ttsError?.sectionId === section.id && (

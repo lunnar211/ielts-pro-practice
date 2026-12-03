@@ -362,7 +362,7 @@ export default function SpeakingExam({
       <input
         id={`upload-${key}`}
         type="file"
-        accept="audio/*,.mp3,.wav,.m4a"
+        accept="audio/*,.mp3,.wav,.m4a,.webm,.mp4,.ogg,.flac,.mpeg,.mpga"
         disabled={transcribing || recordingKey !== null}
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -583,7 +583,7 @@ export default function SpeakingExam({
       <p className="mt-3 text-sm text-muted dark:text-mutedDark">
         Answer out loud. Click “Record answer”, speak, then “Stop” — your
         answer is transcribed automatically. You can also upload an audio file
-        (mp3/wav/m4a) instead of recording. The guide timer is a guide only;
+        (mp3, wav, m4a, webm, mp4 or ogg) instead of recording. The guide timer is a guide only;
         it does not submit anything.
       </p>
 
@@ -630,7 +630,7 @@ export default function SpeakingExam({
           {recordControls(`part1-${part1Index}`)}
           {uploadInput(
             `part1-${part1Index}`,
-            "Or upload an audio file for this question (mp3/wav/m4a)"
+            "Or upload an audio file for this question (mp3, wav, m4a, webm, mp4, ogg)"
           )}
           {transcriptBox(`part1-${part1Index}`)}
           <div className="mt-5 flex flex-wrap gap-2">
@@ -703,7 +703,7 @@ export default function SpeakingExam({
           )}
 
           {recordControls("part2")}
-          {uploadInput("part2", "Or upload an audio file for Part 2 (mp3/wav/m4a)")}
+          {uploadInput("part2", "Or upload an audio file for Part 2 (mp3, wav, m4a, webm, mp4, ogg)")}
           {transcriptBox("part2")}
 
           <div className="mt-5 flex flex-wrap gap-2">
@@ -759,7 +759,7 @@ export default function SpeakingExam({
           {recordControls(`part3-${part3Index}`)}
           {uploadInput(
             `part3-${part3Index}`,
-            "Or upload an audio file for this question (mp3/wav/m4a)"
+            "Or upload an audio file for this question (mp3, wav, m4a, webm, mp4, ogg)"
           )}
           {transcriptBox(`part3-${part3Index}`)}
           <div className="mt-5 flex flex-wrap gap-2">

@@ -47,17 +47,22 @@ function errorResponse(error: string, message: string) {
 function parseHistory(value: unknown): ChatMessage[] {
   if (!Array.isArray(value)) return [];
   return value
-    .filter(
-      (entry): entry is { role: string; content: string } =>
-        !!entry &&
-        typeof entry === "object" &&
-        ((entry as Record<string, unknown>).role === "user" ||
-          (entry as Record<string, unknown>).role === "assistant") &&
-        typeof (entry as Record<string, unknown>).content === "string"
-    )
+    .filter((entry): entry is { role: string; content?: string; text?: string } => {
+      if (!entry || typeof entry !== "object") return false;
+      const record = entry as Record<string, unknown>;
+      if (record.role !== "user" && record.role !== "assistant") return false;
+      // The client sends chat turns as { role, text }; accept that as well
+      // as the { role, content } shape, so history is not silently dropped.
+      return (
+        typeof record.content === "string" || typeof record.text === "string"
+      );
+    })
     .map((entry) => ({
       role: entry.role as "user" | "assistant",
-      content: entry.content,
+      content:
+        typeof entry.content === "string"
+          ? entry.content
+          : (entry.text as string),
     }))
     .slice(-12);
 }

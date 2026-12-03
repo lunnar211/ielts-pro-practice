@@ -528,7 +528,7 @@ export default function WritingExam({
             <input
               id="task1-ocr"
               type="file"
-              accept="image/*,.pdf"
+              accept="image/*"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) void runOcr("task1", file);
@@ -590,7 +590,7 @@ export default function WritingExam({
             <input
               id="task2-ocr"
               type="file"
-              accept="image/*,.pdf"
+              accept="image/*"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) void runOcr("task2", file);

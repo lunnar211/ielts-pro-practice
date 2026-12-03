@@ -110,13 +110,13 @@ export default function MockTest({ test }: { test: IELTSTest }) {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/dashboard"
-            className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+            className="btn-primary"
           >
             View my dashboard
           </Link>
           <Link
             href="/practice/mock"
-            className="rounded-[10px] border border-line px-4 py-2 font-semibold hover:bg-sand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring dark:border-lineDark dark:hover:bg-sandDark"
+            className="btn-secondary"
           >
             Take another mock test
           </Link>

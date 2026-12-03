@@ -294,7 +294,7 @@ export function mirotalkRoomName(slug: string): string {
  * in a hash fragment).
  */
 export function mirotalkUrl(slug: string, displayName?: string): string {
-  const base = `https://sfu.mirotalk.com/join/?room=${mirotalkRoomName(slug)}`;
+  const base = `https://sfu.mirotalk.com/join?room=${mirotalkRoomName(slug)}`;
   const name = (displayName ?? "").trim().replace(/["\r\n]/g, "");
   if (!name) return base;
   return `${base}&name=${encodeURIComponent(name)}`;

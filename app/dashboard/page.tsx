@@ -36,7 +36,7 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      // Local target band is the fallback; a signed-in profile overrides it.
+      // The target band lives on this device (there is no sign-in).
       try {
         const stored = window.localStorage.getItem(TARGET_KEY);
         if (stored) {
@@ -220,7 +220,7 @@ export default function DashboardPage() {
           </p>
           <Link
             href="/practice"
-            className="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+            className="btn-primary mt-5"
           >
             Go to Practice
           </Link>
@@ -392,8 +392,7 @@ function TargetBandCard({
       </h2>
       <p className="mt-2 text-sm text-muted dark:text-mutedDark">
         Your target band is <strong className="font-mono">{targetBand.toFixed(1)}</strong>.
-        Change it any time — it is saved to your profile when you are signed
-        in, or on this device when you are not.
+        Change it any time — it is saved on this device.
       </p>
       <label htmlFor="target-band" className="mt-4 block text-sm font-medium">
         Target band (0–9)

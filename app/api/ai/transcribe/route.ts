@@ -1,12 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
 import Groq from "groq-sdk";
+import { checkRateLimit } from "@/lib/ai";
 
 export const runtime = "nodejs";
 
 const MAX_BYTES = 25 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = ["mp3", "wav", "m4a"];
+// Every format Groq's Whisper endpoint accepts — including webm (what
+// Chrome's MediaRecorder produces, and what SpeakingExam uploads as
+// "answer.webm") and mp4 (what Safari's MediaRecorder produces).
+const ALLOWED_EXTENSIONS = [
+  "flac",
+  "mp3",
+  "mp4",
+  "mpeg",
+  "mpga",
+  "m4a",
+  "ogg",
+  "wav",
+  "webm",
+];
+const RATE_LIMIT_MESSAGE =
+  "Too many transcription requests — please wait a minute and try again.";
+
+function clientIp(request: NextRequest): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    request.headers.get("x-real-ip") ??
+    "unknown"
+  );
+}
 
 export async function POST(request: NextRequest) {
+  if (!checkRateLimit(`transcribe:${clientIp(request)}`)) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED", message: RATE_LIMIT_MESSAGE },
+      { status: 429 }
+    );
+  }
+
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json(
@@ -56,7 +87,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "INVALID_REQUEST",
-        message: "Unsupported audio format — please upload an mp3, wav or m4a file.",
+        message:
+          "Unsupported audio format — please upload an mp3, wav, m4a, webm, mp4, ogg, flac, mpeg or mpga file.",
       },
       { status: 400 }
     );

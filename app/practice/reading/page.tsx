@@ -31,7 +31,7 @@ export default function ReadingPracticePage() {
             </p>
             <Link
               href={`/practice/reading/${test.id}`}
-              className="mt-5 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+              className="btn-primary mt-5"
             >
               Start test
             </Link>

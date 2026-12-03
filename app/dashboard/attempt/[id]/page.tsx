@@ -199,7 +199,7 @@ export default function AttemptDetailPage({
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-block rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+          className="btn-primary mt-6"
         >
           Back to dashboard
         </Link>
@@ -323,7 +323,7 @@ export default function AttemptDetailPage({
         <button
           type="button"
           onClick={() => void downloadPdf()}
-          className="rounded-[10px] bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ring"
+          className="btn-primary"
         >
           Download PDF report
         </button>

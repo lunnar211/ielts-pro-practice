@@ -308,7 +308,9 @@ export default function AiSpeakingPartnerPage() {
         body: JSON.stringify({
           action: "chat",
           mode,
-          history: next,
+          // Prior turns only — the server appends `message` itself, so
+          // sending `next` here would deliver the new turn twice.
+          history: messages,
           message: text,
         }),
       });

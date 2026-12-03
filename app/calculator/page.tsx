@@ -9,7 +9,6 @@ import {
   overallBand,
   rawNeededForBand,
   readingBand,
-  roundToNearestHalf,
   type BandRow,
 } from "@/lib/bands";
 
