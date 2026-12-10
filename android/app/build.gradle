@@ -23,11 +23,11 @@ android {
         }
     }
     // Kotlin Multiplatform libraries (androidx collection/annotation) both
-    // ship an identical 'commonMain/default/manifest' metadata file; exclude
-    // it so resource merging does not fail on the duplicate.
+    // ship identical 'commonMain/**' metadata files; exclude them all so
+    // resource merging does not fail on duplicates.
     packaging {
         resources {
-            excludes += "commonMain/default/manifest"
+            excludes += "commonMain/**"
         }
     }
 }
