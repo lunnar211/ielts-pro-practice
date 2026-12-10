@@ -22,6 +22,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    // Kotlin Multiplatform libraries (androidx collection/annotation) both
+    // ship an identical 'commonMain/default/manifest' metadata file; exclude
+    // it so resource merging does not fail on the duplicate.
+    packaging {
+        resources {
+            excludes += "commonMain/default/manifest"
+        }
+    }
 }
 
 repositories {
