@@ -27,3 +27,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local Android offline-build workaround (not part of the app)
+.m2repo/
+.seedcache/
+init-local-repo.gradle
+mkrepo.py
+seed_gradle_cache.py
+seed_aapt2.py
+seed.log
+seed2.log
+seed3.log
+seed4.log
+seed5.log
+seed6.log
+seed7.log
+seed8.log
