@@ -8,6 +8,7 @@ import { GraduationCap, Moon, Sun, Type } from "lucide-react";
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/practice", label: "Practice" },
+  { href: "/learn-english", label: "Learn English" },
   { href: "/dictionary", label: "Dictionary" },
   { href: "/speaking-rooms", label: "Speaking Rooms" },
   { href: "/ai-speaking-partner", label: "AI Partner" },

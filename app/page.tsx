@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import InstallAppSection from "@/components/InstallAppSection";
 import {
@@ -126,6 +127,34 @@ export default function HomePage() {
               </Link>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* Learn English — Zero to Hero */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="card-sand flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="w-full shrink-0 overflow-hidden rounded-2xl border border-line sm:w-64 dark:border-lineDark">
+            <Image
+              src="/learn-english/hero.webp"
+              alt="A student at a desk with a past, now and future timeline chart"
+              width={1920}
+              height={1280}
+              className="h-auto w-full"
+            />
+          </div>
+          <div className="flex-1">
+            <h2 className="text-2xl font-extrabold">Learn English — Zero to Hero</h2>
+            <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
+              Verbs, tenses, modals and phrasal verbs, step by step from zero
+              — with pictures, timelines and games. Free, no sign-in.
+            </p>
+          </div>
+          <Link
+            href="/learn-english"
+            className="btn-primary min-h-[52px] shrink-0 px-7 text-base"
+          >
+            Start learning <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 

@@ -52,6 +52,7 @@ export const metadata: Metadata = {
 
 const FOOTER_LINKS = [
   { href: "/practice", label: "Practice" },
+  { href: "/learn-english", label: "Learn English" },
   { href: "/dictionary", label: "Dictionary" },
   { href: "/speaking-rooms", label: "Speaking Rooms" },
   { href: "/ai-speaking-partner", label: "AI Speaking Partner" },
