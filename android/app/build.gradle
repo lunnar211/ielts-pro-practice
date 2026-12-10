@@ -28,6 +28,7 @@ android {
     packaging {
         resources {
             excludes += "commonMain/**"
+            excludes += "META-INF/kotlin-project-structure-metadata.json"
         }
     }
 }
