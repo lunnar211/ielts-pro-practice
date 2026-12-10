@@ -26,9 +26,7 @@ google-services.json
 *.jks
 *.keystore
 
-# local offline-build workaround (large; never commit)
-.m2repo/
-.seedcache/
+# local offline-build workaround logs (large; never commit)
 seed*.log
 
 # vercel
