@@ -21,6 +21,16 @@ yarn-error.log*
 .env*
 !.env.example
 
+# android signing / firebase (never commit)
+google-services.json
+*.jks
+*.keystore
+
+# local offline-build workaround (large; never commit)
+.m2repo/
+.seedcache/
+seed*.log
+
 # vercel
 .vercel
 
