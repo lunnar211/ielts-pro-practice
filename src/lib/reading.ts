@@ -22,11 +22,14 @@ export interface ReadingMarking {
  * Spelling is otherwise significant — no fuzzy matching.
  */
 export function normaliseAnswer(value: string): string {
+  // Trim again at the end: "word ." must match "word", not "word " —
+  // stripping the full stop leaves a trailing space otherwise.
   return value
     .trim()
     .toLowerCase()
     .replace(/\s+/g, " ")
-    .replace(/\.$/, "");
+    .replace(/\.$/, "")
+    .trim();
 }
 
 /**

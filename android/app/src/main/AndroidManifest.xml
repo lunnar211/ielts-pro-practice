@@ -30,6 +30,12 @@
     </application>
 
     <!-- Permissions -->
-
+    <!-- RECORD_AUDIO: the Speaking exam records with getUserMedia inside
+         the WebView. Without this declaration Android can never grant the
+         microphone, so speaking recording failed in the app (the website
+         in a normal browser was unaffected). CAMERA: the Writing photo
+         upload can capture a photo of handwritten work. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
 </manifest>
