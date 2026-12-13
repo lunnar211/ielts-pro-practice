@@ -7,12 +7,12 @@
 // API (no key needed, rate-limited), so the AI partner can still talk.
 //
 // No real API keys live here. Keys come from environment variables only:
-//   GROQ_API_KEY, GEMINI_API_KEY (set in Vercel env vars).
+//   GROQ_API_KEY, GEMINI_API_KEY, EXPLABS_API_KEY (set in Vercel env vars).
 
 import Groq from "groq-sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-export type AIProvider = "groq" | "gemini" | "pollinations";
+export type AIProvider = "groq" | "gemini" | "experiential" | "pollinations";
 
 export type AIErrorCode =
   | "AI_MARKING_NOT_CONFIGURED"
@@ -121,6 +121,17 @@ async function callGemini(
   const text = result.response.text();
   if (!text.trim()) throw new Error("Gemini returned an empty reply.");
   return parseModelJSON(text);
+}
+
+
+async function callExperiential(messages:{role:string;content:string}[],json:boolean):Promise<string>{
+  const key=(process.env.EXPLABS_API_KEY??"").trim(); if(!key)throw new Error("EXPLABS_API_KEY is not set.");
+  const res=await fetch("https://api.experientiallabs.ai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${key}`},body:JSON.stringify({model:(process.env.EXPLABS_MODEL??"").trim()||"experiential-medium",messages,temperature:json?0.2:0.7,max_tokens:json?4000:1500,...(json?{response_format:{type:"json_object"}}:{})}),signal:AbortSignal.timeout(30000)});
+  if(!res.ok)throw new Error(`Experiential Labs HTTP ${res.status}.`);
+  const data=await res.json() as {choices?:{message?:{content?:string}}[]};
+  const text=data.choices?.[0]?.message?.content?.trim()??"";
+  if(!text)throw new Error("Experiential Labs returned an empty reply.");
+  return text;
 }
 
 export interface ChatMessage {
@@ -255,6 +266,10 @@ export async function callChatText(
 ): Promise<ChatResult> {
   const hasGroq = Boolean(process.env.GROQ_API_KEY);
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  const hasExplabs = Boolean((process.env.EXPLABS_API_KEY ?? "").trim());
+  if (!hasGroq && !hasGemini && hasExplabs) {
+    try { return { ok:true, text: await callExperiential([{role:"system",content:systemPrompt},...messages],false), provider:"experiential" }; } catch { /* fall through to Pollinations below */ }
+  }
   if (!hasGroq && !hasGemini) {
     // No key set: talk through the free no-key backup so the AI partner
     // still works. A Groq/Gemini key (when added) is always preferred.
@@ -282,14 +297,14 @@ export async function callChatText(
       const text = await callGroqChat(systemPrompt, messages);
       return { ok: true, text, provider: "groq" };
     } catch (error) {
-      if (isRateLimitError(error) && !hasGemini) {
+      if (isRateLimitError(error) && !hasGemini && !hasExplabs) {
         return {
           ok: false,
           error: "AI_QUOTA_EXHAUSTED",
           message: AI_QUOTA_MESSAGE,
         };
       }
-      if (!hasGemini) {
+      if (!hasGemini && !hasExplabs) {
         return {
           ok: false,
           error: "AI_ERROR",
@@ -299,10 +314,13 @@ export async function callChatText(
     }
   }
 
-  try {
+  if (hasGemini) try {
     const text = await callGeminiChat(systemPrompt, messages);
     return { ok: true, text, provider: "gemini" };
   } catch (error) {
+    if (hasExplabs) {
+      try { return { ok:true, text: await callExperiential([{role:"system",content:systemPrompt},...messages],false), provider:"experiential" }; } catch { /* report Gemini error below */ }
+    }
     if (isRateLimitError(error)) {
       return {
         ok: false,
@@ -312,6 +330,10 @@ export async function callChatText(
     }
     return { ok: false, error: "AI_ERROR", message: AI_ERROR_MESSAGE };
   }
+  if (hasExplabs) {
+    try { return { ok:true, text: await callExperiential([{role:"system",content:systemPrompt},...messages],false), provider:"experiential" }; } catch { /* fall through */ }
+  }
+  return { ok: false, error: "AI_ERROR", message: AI_ERROR_MESSAGE };
 }
 
 /**
@@ -324,7 +346,8 @@ export async function callExaminerJSON(
 ): Promise<ExaminerResult> {
   const hasGroq = Boolean(process.env.GROQ_API_KEY);
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
-  if (!hasGroq && !hasGemini) {
+  const hasExplabs = Boolean((process.env.EXPLABS_API_KEY ?? "").trim());
+  if (!hasGroq && !hasGemini && !hasExplabs) {
     return {
       ok: false,
       error: "AI_MARKING_NOT_CONFIGURED",
@@ -337,15 +360,15 @@ export async function callExaminerJSON(
       const data = await callGroq(systemPrompt, userPrompt);
       return { ok: true, data, provider: "groq" };
     } catch (error) {
-      if (isRateLimitError(error) && !hasGemini) {
+      if (isRateLimitError(error) && !hasGemini && !hasExplabs) {
         return {
           ok: false,
           error: "AI_QUOTA_EXHAUSTED",
           message: AI_QUOTA_MESSAGE,
         };
       }
-      // Any other Groq failure falls through to Gemini when available.
-      if (!hasGemini) {
+      // Any other Groq failure falls through to Gemini/Experiential when available.
+      if (!hasGemini && !hasExplabs) {
         return {
           ok: false,
           error: "AI_ERROR",
@@ -355,10 +378,17 @@ export async function callExaminerJSON(
     }
   }
 
-  try {
+  if (!hasGemini && hasExplabs) {
+    try { return { ok:true, data: parseModelJSON(await callExperiential([{role:"system",content:systemPrompt},{role:"user",content:userPrompt}],true)), provider:"experiential" }; }
+    catch (error) { return { ok:false, error: isRateLimitError(error)?"AI_QUOTA_EXHAUSTED":"AI_ERROR", message: isRateLimitError(error)?AI_QUOTA_MESSAGE:AI_ERROR_MESSAGE }; }
+  }
+  if (hasGemini) try {
     const data = await callGemini(systemPrompt, userPrompt);
     return { ok: true, data, provider: "gemini" };
   } catch (error) {
+    if (hasExplabs) {
+      try { return { ok:true, data: parseModelJSON(await callExperiential([{role:"system",content:systemPrompt},{role:"user",content:userPrompt}],true)), provider:"experiential" }; } catch { /* report Gemini error below */ }
+    }
     if (isRateLimitError(error)) {
       return {
         ok: false,
@@ -368,6 +398,7 @@ export async function callExaminerJSON(
     }
     return { ok: false, error: "AI_ERROR", message: AI_ERROR_MESSAGE };
   }
+  return { ok: false, error: "AI_ERROR", message: AI_ERROR_MESSAGE };
 }
 
 /* ------------------------- Simple per-IP rate limit ------------------------ */
