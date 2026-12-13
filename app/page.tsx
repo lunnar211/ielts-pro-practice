@@ -205,6 +205,32 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Other English exams */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
+          Also free: PTE, Duolingo &amp; TOEFL practice
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center leading-7 text-muted dark:text-mutedDark">
+          Not sure which English test your university wants? Practise the real
+          question types of all three — timers, audio, recording and AI feedback.
+        </p>
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          {[
+            { href: "/exams/pte", name: "PTE Academic", desc: "Read Aloud, Repeat Sentence, Describe Image, dictation and essay — scored 10–90." },
+            { href: "/exams/duolingo", name: "Duolingo English Test", desc: "Read and Select, Listen and Type, interactive reading/listening — scored 10–160." },
+            { href: "/exams/toefl", name: "TOEFL iBT", desc: "Academic reading/listening, email, academic discussion and interview — scored 0–120." },
+          ].map((exam) => (
+            <article key={exam.href} className="card flex flex-col">
+              <h3 className="text-lg font-extrabold">{exam.name}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted dark:text-mutedDark">{exam.desc}</p>
+              <Link href={exam.href} className="btn-secondary mt-4 min-h-[48px] px-5">
+                Start practice <ArrowRight className="h-4 w-4" />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {/* Get the app — always-visible install entry point */}
       <InstallAppSection />
 
