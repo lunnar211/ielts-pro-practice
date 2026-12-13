@@ -122,7 +122,8 @@ export function buildStudyPlan(input: StudyPlanInput): StudyPlan | null {
   }
 
   let honestNote: string | null = null;
-  if (gap > 0 && daysLeft < gap * 28) {
+  // Roughly 4 weeks (28 days) of daily study per half band = 56 per band.
+  if (gap > 0 && daysLeft < gap * 56) {
     honestNote = `Honest note: going from Band ${input.currentBand.toFixed(1)} to ${input.targetBand.toFixed(1)} in ${daysLeft} day${daysLeft === 1 ? "" : "s"} is very hard. Most students need roughly 4+ weeks of daily study per half band. The plan below still gives you the best use of the time — and if you can move the test date, that helps more than any plan.`;
   } else if (gap <= 0) {
     honestNote =
