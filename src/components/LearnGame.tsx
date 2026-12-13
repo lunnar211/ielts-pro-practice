@@ -1,23 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Apple, BookOpen, Briefcase, CalendarCheck, Check, ChevronRight, Compass,
   Crown, Flame, Gem, GraduationCap, Hand, Heart, Home, Leaf, Link2, Lock,
   Map, Mic, Plane, RotateCcw, Smile, Sparkles, Sprout, Star, Sun, Trophy,
-  Users, Volume2, X, Zap,
+  ArrowRight, Lightbulb, Target, Users, Volume2, X, Zap,
 } from "lucide-react";
 import {
-  ACHIEVEMENTS, ALL_LESSONS, UNITS, buildQuestions, levelForXp,
-  type GameLesson, type Question,
+  ACHIEVEMENTS, ALL_LESSONS, EXAM_META, UNITS, buildQuestions, dailyExamWord,
+  levelForXp, readinessPercent,
+  type ExamTag, type GameLesson, type Question,
 } from "@/lib/learn-game";
+import { loadLocalAttempts } from "@/lib/attempts";
 
 const ICONS: Record<string, typeof Star> = {
   hand: Hand, users: Users, smile: Smile, trophy: Trophy, apple: Apple,
   home: Home, sun: Sun, map: Map, plane: Plane, compass: Compass,
   book: BookOpen, briefcase: Briefcase, star: Star, grad: GraduationCap,
   link: Link2, leaf: Leaf, crown: Crown, sprout: Sprout, zap: Zap,
-  flame: Flame, calendar: CalendarCheck, gem: Gem,
+  flame: Flame, calendar: CalendarCheck, gem: Gem, volume: Volume2,
 };
 
 interface Save {
@@ -32,6 +35,8 @@ interface Save {
   mistakes: string[]; // english words missed
   perfect: number;
   goal: number;
+  dailyWordDate?: string;
+  dailyWordCorrect?: boolean;
 }
 
 const KEY = "english-quest-v1";
@@ -87,8 +92,35 @@ export default function LearnGame() {
   const [lesson, setLesson] = useState<GameLesson | null>(null);
   const [reviewMode, setReviewMode] = useState(false);
   const [toast, setToast] = useState("");
+  const [bestPractice, setBestPractice] = useState<Record<ExamTag, number | null>>({
+    ielts: null, pte: null, duolingo: null, toefl: null,
+  });
+  const [dailyPick, setDailyPick] = useState("");
 
-  useEffect(() => { setSave(loadSave()); }, []);
+  useEffect(() => {
+    setSave(loadSave());
+    // Best official-format practice percent per exam (this device only).
+    const best: Record<ExamTag, number | null> = { ielts: null, pte: null, duolingo: null, toefl: null };
+    (["pte", "duolingo", "toefl"] as ExamTag[]).forEach((id) => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(`exam-progress-${id}`) || "[]") as { percent?: number }[];
+        const percents = arr.map((a) => a.percent).filter((n): n is number => typeof n === "number");
+        if (percents.length) best[id] = Math.max(...percents);
+      } catch { /* ignore */ }
+    });
+    try {
+      const bands = loadLocalAttempts().flatMap((a) => {
+        if (typeof a.band === "number") return [a.band];
+        if (a.mockBands) {
+          const vals = Object.values(a.mockBands);
+          if (vals.length) return [vals.reduce((x, y) => x + y, 0) / vals.length];
+        }
+        return [];
+      });
+      if (bands.length) best.ielts = Math.round((Math.max(...bands) / 9) * 100);
+    } catch { /* ignore */ }
+    setBestPractice(best);
+  }, []);
   useEffect(() => {
     if (save) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full */ }
   }, [save]);
@@ -315,13 +347,127 @@ export default function LearnGame() {
         </div>
       </section>
 
+      {/* Exam readiness + daily exam word */}
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-4 dark:border-lineDark dark:bg-surfaceDark" aria-label="Exam score readiness">
+        <h2 className="flex items-center gap-2 font-display font-extrabold text-ink dark:text-inkDark">
+          <Target className="h-5 w-5 text-accent dark:text-accent-light" /> Exam score readiness
+        </h2>
+        <p className="mt-1 text-xs text-muted dark:text-mutedDark">
+          Estimate only — from exam-unit lessons (50%), game XP (20%) and your best
+          official-format practice on this device (30%). Not an official score.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {(Object.keys(EXAM_META) as ExamTag[]).map((exam) => {
+            const meta = EXAM_META[exam];
+            const lessons = UNITS.filter((u) => u.exam === exam).flatMap((u) => u.lessons);
+            const done = lessons.filter((l) => save.completed[l.id]).length;
+            const pct = readinessPercent({ exam, completed: save.completed, xp: save.xp, bestPracticePercent: bestPractice[exam] });
+            const unitDone = lessons.length > 0 && done === lessons.length;
+            return (
+              <div key={exam} className="rounded-xl bg-sand p-3 dark:bg-sandDark">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-extrabold text-ink dark:text-inkDark">{meta.label} <span className="text-xs font-semibold text-muted dark:text-mutedDark">{meta.scale}</span></p>
+                  <p className="text-lg font-extrabold text-accent dark:text-accent-light">{pct}%</p>
+                </div>
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface dark:bg-surfaceDark" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${meta.label} readiness estimate`}>
+                  <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-2 text-xs font-semibold text-muted dark:text-mutedDark">
+                  Exam lessons {done}/{lessons.length}
+                  {bestPractice[exam] !== null ? ` · Best practice ${bestPractice[exam]}%` : " · No practice attempt yet"}
+                </p>
+                <Link href={meta.href} className="mt-2 inline-flex min-h-[44px] items-center gap-1 font-bold text-accent dark:text-accent-light">
+                  {unitDone ? `Unit complete — try official-format ${meta.label} practice` : `${meta.label} practice`}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+
+        {(() => {
+          const daily = dailyExamWord(today());
+          const answered = save.dailyWordDate === today();
+          const exam = daily.lesson.exam as ExamTag;
+          return (
+            <div className="mt-4 rounded-xl border-2 border-dashed border-amber-400 p-3">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-amber-600">
+                Daily exam word · {EXAM_META[exam].label} · {daily.lesson.skill}
+              </p>
+              <p className="mt-1 text-lg font-extrabold text-ink dark:text-inkDark">
+                What does “{daily.item.en}” mean?
+                <button type="button" onClick={() => speak(daily.item.en)} aria-label="Listen to the daily word" className="ml-2 inline-flex min-h-[44px] items-center text-accent dark:text-accent-light">
+                  <Volume2 className="h-5 w-5" />
+                </button>
+              </p>
+              {answered ? (
+                <p className="mt-1 font-bold text-ink dark:text-inkDark" role="status">
+                  {save.dailyWordCorrect ? "Correct! +10 XP earned. Come back tomorrow." : `Answer: ${daily.item.ne} — come back tomorrow for a new word.`}
+                </p>
+              ) : (
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  {daily.options.map((o) => (
+                    <button key={o} type="button" onClick={() => {
+                      const correct = o === daily.item.ne;
+                      setDailyPick(o);
+                      setSave((prev) => prev ? {
+                        ...prev,
+                        dailyWordDate: today(),
+                        dailyWordCorrect: correct,
+                        xp: prev.xp + (correct ? 10 : 0),
+                        dailyXp: { ...prev.dailyXp, [today()]: (prev.dailyXp[today()] || 0) + (correct ? 10 : 0) },
+                        mistakes: correct ? prev.mistakes : [...new Set([...prev.mistakes, daily.item.en])].slice(-60),
+                      } : prev);
+                    }}
+                      className={`min-h-[48px] rounded-xl border-2 border-b-4 px-3 font-bold ${dailyPick === o ? "border-accent bg-accent-tint dark:bg-accent-tintDark" : "border-line bg-surface dark:border-lineDark dark:bg-surfaceDark"} text-ink dark:text-inkDark`}>
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {(() => {
+          const examMistake = ALL_LESSONS
+            .filter((l) => l.exam)
+            .flatMap((l) => l.items.map((item) => ({ item, lesson: l })))
+            .find((x) => save.mistakes.includes(x.item.en));
+          if (!examMistake) return null;
+          const exam = examMistake.lesson.exam as ExamTag;
+          return (
+            <p className="mt-4 flex gap-2 rounded-xl bg-amber-100 p-3 text-sm font-semibold text-ink dark:bg-amber-900/40 dark:text-inkDark" role="status">
+              <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <span>
+                Exam tip from your mistakes: revise “{examMistake.item.en}” ({EXAM_META[exam].label} · {examMistake.lesson.skill}).
+                {" "}{EXAM_META[exam].tip} Use Review Mistakes above, then try{" "}
+                <Link href={EXAM_META[exam].href} className="font-extrabold text-accent underline dark:text-accent-light">
+                  official-format {EXAM_META[exam].label} practice
+                </Link>.
+              </span>
+            </p>
+          );
+        })()}
+      </section>
+
       {/* Learning path */}
       {UNITS.map((unit) => (
         <section key={unit.id} className="mt-8" aria-label={unit.title}>
           <div className="rounded-2xl p-4 text-white shadow" style={{ background: unit.color, boxShadow: `0 4px 0 ${unit.dark}` }}>
             <h2 className="font-display text-lg font-extrabold">{unit.title}</h2>
             <p className="text-sm opacity-90">{unit.desc} · <span lang="ne">{unit.titleNe}</span></p>
+            {unit.examLabel && (
+              <p className="mt-2 inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wide">
+                {unit.examLabel} exam unit
+              </p>
+            )}
           </div>
+          {unit.examHref && unit.lessons.every((l) => save.completed[l.id]) && (
+            <Link href={unit.examHref} className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-b-4 border-accent-hover bg-accent px-4 text-center font-extrabold text-white active:translate-y-0.5">
+              <Trophy className="h-5 w-5" /> Unit complete — recommended: official-format {unit.examLabel} practice <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
           <div className="relative mt-2 flex flex-col items-center gap-5 py-4">
             {unit.lessons.map((l, i) => {
               const stars = save.completed[l.id] || 0;
@@ -352,6 +498,11 @@ export default function LearnGame() {
                   <span className="mt-1.5 max-w-[140px] text-center text-xs font-bold text-ink dark:text-inkDark">
                     {l.title}
                   </span>
+                  {l.skill && (
+                    <span className="max-w-[150px] text-center text-[10px] font-semibold text-muted dark:text-mutedDark">
+                      {l.exam ? EXAM_META[l.exam].label + " · " : ""}{l.skill}
+                    </span>
+                  )}
                   {stars > 0 && (
                     <span className="flex gap-0.5" aria-label={`${stars} stars`}>
                       {[1, 2, 3].map((n) => (
@@ -513,10 +664,18 @@ function LessonPlayer({
             Review later: {[...new Set(missed)].join(", ")}
           </p>
         )}
+        {lesson.exam && (
+          <Link
+            href={EXAM_META[lesson.exam].href}
+            className="mt-8 flex min-h-[52px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-accent px-6 font-extrabold text-accent active:translate-y-0.5 dark:text-accent-light"
+          >
+            Next: official-format {EXAM_META[lesson.exam].label} practice <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
         <button
           type="button"
           onClick={onExit}
-          className="mt-8 min-h-[52px] w-full max-w-sm rounded-2xl border-b-4 border-accent-hover bg-accent px-6 text-lg font-extrabold uppercase tracking-wide text-white active:translate-y-0.5"
+          className="mt-4 min-h-[52px] w-full max-w-sm rounded-2xl border-b-4 border-accent-hover bg-accent px-6 text-lg font-extrabold uppercase tracking-wide text-white active:translate-y-0.5"
         >
           Continue
         </button>
@@ -570,6 +729,7 @@ function LessonPlayer({
 
       <p className="mt-5 text-xs font-extrabold uppercase tracking-wider text-muted dark:text-mutedDark">
         {lesson.title} · {idx + 1}/{total}
+        {lesson.skill ? ` · ${lesson.exam ? EXAM_META[lesson.exam].label + " " : ""}${lesson.skill}` : ""}
       </p>
 
       <div className={feedback && !feedback.ok ? "eq-shake" : ""}>

@@ -37,6 +37,17 @@ export default function ExamsPage() {
           </Link>
         </article>
 
+        <article className="card flex flex-col">
+          <h2 className="text-xl font-extrabold">English Quest game</h2>
+          <p className="mt-2 flex-1 leading-7 text-muted dark:text-mutedDark">
+            Build exam vocabulary step by step: IELTS, PTE, Duolingo and TOEFL
+            units with XP, streak and a score-readiness estimate for each exam.
+          </p>
+          <Link href="/learn-game" className="btn-primary mt-5 min-h-[52px] px-6">
+            Play English Quest <ArrowRight className="h-4 w-4" />
+          </Link>
+        </article>
+
         {EXAMS.map((exam) => (
           <article key={exam.id} className="card flex flex-col">
             <h2 className="text-xl font-extrabold">{exam.name}</h2>
