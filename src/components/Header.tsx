@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/practice", label: "Practice" },
   { href: "/exams", label: "More Exams" },
   { href: "/learn-english", label: "Learn English" },
+  { href: "/learn-game", label: "English Quest" },
   { href: "/dictionary", label: "Dictionary" },
   { href: "/speaking-rooms", label: "Speaking Rooms" },
   { href: "/ai-speaking-partner", label: "AI Partner" },

@@ -205,6 +205,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* English Quest game */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="card flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+          <div className="flex-1">
+            <h2 className="text-2xl font-extrabold sm:text-3xl">English Quest — learn like a game</h2>
+            <p className="mt-2 leading-7 text-muted dark:text-mutedDark">
+              Step-by-step lessons with XP, daily streak, hearts, gems and achievements.
+              Nepali explanations, listening and speaking practice — free, no sign-up.
+            </p>
+          </div>
+          <Link href="/learn-game" className="btn-primary min-h-[52px] shrink-0 px-7 text-base">
+            Play English Quest <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* Other English exams */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
