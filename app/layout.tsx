@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "IELTS Pro Practice — Free IELTS mock tests & AI marking",
   description:
-    "Practice Listening, Reading, Writing and Speaking with full IELTS mock tests, instant band scores and AI feedback. Free tier, no card required.",
+    "Practice Listening, Reading, Writing and Speaking with full IELTS mock tests, instant band scores, AI feedback and a free study plan. No card, no sign-in.",
   // PWA: installable on iOS and Android, same website behind the app.
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -52,6 +52,7 @@ export const metadata: Metadata = {
 
 const FOOTER_LINKS = [
   { href: "/practice", label: "Practice" },
+  { href: "/study-plan", label: "Study Plan" },
   { href: "/learn-english", label: "Learn English" },
   { href: "/dictionary", label: "Dictionary" },
   { href: "/speaking-rooms", label: "Speaking Rooms" },

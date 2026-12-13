@@ -94,7 +94,7 @@ export default function HomePage() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted dark:text-mutedDark">
-            No card required. Your first full test is free.
+            No card, no sign-in. Every test here is free.
           </p>
         </div>
       </section>
@@ -154,6 +154,28 @@ export default function HomePage() {
             className="btn-primary min-h-[52px] shrink-0 px-7 text-base"
           >
             Start learning <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Study Plan — daily plan to the test date */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <div className="card-sand flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <h2 className="text-2xl font-extrabold">
+              A study plan to your test date
+            </h2>
+            <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
+              When is your test? How much time do you have each day? Get a
+              simple day-by-day plan for the next two weeks — your weakest
+              module gets extra time. Free, no sign-in, saved on your device.
+            </p>
+          </div>
+          <Link
+            href="/study-plan"
+            className="btn-primary min-h-[52px] shrink-0 px-7 text-base"
+          >
+            Make my plan <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
