@@ -161,7 +161,14 @@ export function buildStudyPlan(input: StudyPlanInput): StudyPlan | null {
     const iso = toISO(date);
     const dow = date.getUTCDay(); // 0 Sun … 6 Sat
     const label =
-      i === 0 ? "Today" : i === 1 ? "Tomorrow" : iso;
+      i === 0
+        ? "Today"
+        : i === 1
+          ? "Tomorrow"
+          : date.toLocaleDateString("en-GB", {
+              weekday: "long",
+              timeZone: "UTC",
+            });
 
     if (daysLeft - i === 0) {
       days.push({
