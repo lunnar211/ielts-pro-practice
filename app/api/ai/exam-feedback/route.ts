@@ -3,12 +3,13 @@ import { callChatText, checkRateLimit } from "@/lib/ai";
 
 export const runtime = "nodejs";
 
-// AI feedback for PTE / Duolingo / TOEFL speaking & writing practice.
+// AI feedback for PTE / Duolingo / TOEFL / German speaking & writing practice.
 // Practice estimate only — never an official score.
 const EXAMS: Record<string, string> = {
   pte: "PTE Academic (Pearson, scored 10-90)",
   duolingo: "Duolingo English Test (scored 10-160)",
   toefl: "TOEFL iBT (ETS, scored 1-6 in half points since January 2026)",
+  german: "German Goethe-style exam (CEFR A1-B1; the student may answer in German - correct their German and explain in simple English)",
 };
 
 function clientIp(request: NextRequest): string {

@@ -65,9 +65,10 @@ export default function ExamPractice({ exam }: { exam: ExamInfo }) {
     if (voices.length === 0) { setVoiceMsg(NO_VOICE_MESSAGE); return; }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(task.tts);
-    utter.lang = "en-US";
+    const lang = task.ttsLang || "en-US";
+    utter.lang = lang;
     utter.rate = 0.95;
-    const voice = voices.find((v) => v.lang.startsWith("en"));
+    const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
     if (voice) utter.voice = voice;
     window.speechSynthesis.speak(utter);
     setPlays((p) => p + 1);

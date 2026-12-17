@@ -224,17 +224,18 @@ export default function HomePage() {
       {/* Other English exams */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <h2 className="text-center text-2xl font-extrabold sm:text-3xl">
-          Also free: PTE, Duolingo &amp; TOEFL practice
+          Also free: PTE, Duolingo, TOEFL &amp; German practice
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-center leading-7 text-muted dark:text-mutedDark">
           Not sure which English test your university wants? Practise the real
-          question types of all three — timers, audio, recording and AI feedback.
+          question types of each one — timers, audio, recording and AI feedback. German A1–B1 is here too, for study in Germany.
         </p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { href: "/exams/pte", name: "PTE Academic", desc: "Read Aloud, Repeat Sentence, Describe Image, dictation and essay — scored 10–90." },
             { href: "/exams/duolingo", name: "Duolingo English Test", desc: "Read and Select, Listen and Type, interactive reading/listening — scored 10–160." },
             { href: "/exams/toefl", name: "TOEFL iBT", desc: "Academic reading/listening, email, academic discussion and interview — scored 0–120." },
+            { href: "/exams/german", name: "German A1–B1", desc: "Hören, Lesen, Schreiben, Sprechen in Goethe style — with German audio, for study in Germany." },
           ].map((exam) => (
             <article key={exam.href} className="card flex flex-col">
               <h3 className="text-lg font-extrabold">{exam.name}</h3>

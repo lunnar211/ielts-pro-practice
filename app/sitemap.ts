@@ -15,6 +15,7 @@ const ROUTES = [
   "/exams/pte",
   "/exams/duolingo",
   "/exams/toefl",
+  "/exams/german",
   "/study-plan",
   "/learn-game",
   "/learn-english",

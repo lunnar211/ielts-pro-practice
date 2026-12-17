@@ -3,9 +3,9 @@ import { ArrowRight, Clock3, Gauge } from "lucide-react";
 import { EXAMS } from "@/lib/exams";
 
 export const metadata = {
-  title: "PTE, Duolingo & TOEFL Practice — Free | IELTS Pro Practice",
+  title: "PTE, Duolingo, TOEFL & German Practice — Free | IELTS Pro Practice",
   description:
-    "Free PTE Academic, Duolingo English Test and TOEFL iBT practice with real question types, timers, audio, recording and AI feedback.",
+    "Free PTE Academic, Duolingo English Test, TOEFL iBT and German A1-B1 practice with real question types, timers, audio, recording and AI feedback.",
 };
 
 export default function ExamsPage() {
@@ -13,7 +13,7 @@ export default function ExamsPage() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <p className="eyebrow">Choose your exam</p>
       <h1 className="mt-2 text-3xl font-black tracking-[-0.5px]">
-        IELTS, PTE, Duolingo or TOEFL?
+        IELTS, PTE, Duolingo, TOEFL or German?
       </h1>
       <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
         Universities accept different English tests. Practise the exact question

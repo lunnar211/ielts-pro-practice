@@ -1,10 +1,11 @@
-// PTE Academic, Duolingo English Test and TOEFL iBT practice data.
+// PTE Academic, Duolingo English Test, TOEFL iBT and German (Goethe-style
+// A1-B1) practice data.
 // All practice content is original, written for this site. Format facts
 // (sections, timings, score scales) follow the official providers:
 // Pearson (PTE), Duolingo (DET) and ETS (TOEFL iBT, updated Jan 2026).
 // Practice scores here are estimates only — never official results.
 
-export type ExamId = "pte" | "duolingo" | "toefl";
+export type ExamId = "pte" | "duolingo" | "toefl" | "german";
 
 export type TaskKind =
   | "mcq" // choose one option (optionally after passage / audio)
@@ -25,6 +26,7 @@ export interface ExamTask {
   prompt?: string;
   passage?: string;
   tts?: string; // text spoken by browser TTS for listening tasks
+  ttsLang?: string; // BCP-47 voice language for tts (default en-US; German tasks use de-DE)
   chart?: { title: string; bars: { label: string; value: number }[] };
   options?: string[];
   answer?: string; // mcq option text, or fill/dictation expected text
@@ -85,6 +87,8 @@ export const EXAMS: ExamInfo[] = [
       { id: "pte-smw", section: "Listening", type: "Select Missing Word", instruction: "Listen and choose the word that completes the recording.", timeSec: 60, kind: "mcq", tts: "The professor asked students to read chapter five before the next", prompt: "The missing word is…", options: ["lecture", "library", "holiday", "exam"], answer: "lecture", explanation: "Read before the next lecture." } as ExamTask & { kind: TaskKind },
       { id: "pte-hiw", section: "Listening", type: "Highlight Incorrect Words", instruction: "Listen. Which word in the transcript is different from the recording? Transcript: 'The meeting starts at nine in the morning.'", timeSec: 60, kind: "mcq", tts: "The meeting starts at ten in the morning.", prompt: "Which word is incorrect in the transcript?", options: ["meeting", "starts", "nine", "morning"], answer: "nine", explanation: "The recording says ten, not nine." } as ExamTask & { kind: TaskKind },
       { id: "pte-lfib", section: "Listening", type: "Listening: Fill in the Blanks", instruction: "Listen and type the missing word.", timeSec: 60, kind: "fill", tts: "Please bring your passport and two photographs to the office.", prompt: "Please bring your ______ and two photographs to the office.", answer: "passport" } as ExamTask & { kind: TaskKind },
+      { id: "pte-rfib2", section: "Reading", type: "Reading & Writing: Fill in the Blanks", instruction: "Choose the word that best completes the sentence.", timeSec: 60, kind: "mcq", prompt: "Regular practice is ______ for improving pronunciation, because the mouth must learn new movements.", options: ["essential", "available", "expensive", "ordinary"], answer: "essential", explanation: "Essential = necessary and very important." } as ExamTask & { kind: TaskKind },
+      { id: "pte-wfd2", section: "Listening", type: "Write from Dictation", instruction: "Listen and type the sentence exactly.", timeSec: 60, kind: "dictation", tts: "The library will remain open until midnight during the exam period.", answer: "The library will remain open until midnight during the exam period." } as ExamTask & { kind: TaskKind },
     ] as (ExamTask & { kind: TaskKind })[],
   },
   {
@@ -119,6 +123,8 @@ export const EXAMS: ExamInfo[] = [
       { id: "det-ws", section: "Samples", type: "Writing Sample", instruction: "Write for 3–5 minutes. Institutions see this sample with your score.", timeSec: 300, kind: "write", minWords: 50, prompt: "Describe a memorable trip you have taken. Where did you go, who were you with, and what made it special?" } as ExamTask & { kind: TaskKind },
       { id: "det-ss", section: "Samples", type: "Speaking Sample", instruction: "Speak for 1–3 minutes. Institutions see this sample with your score.", timeSec: 180, kind: "speak", prompt: "Talk about your hometown. What is it like, and what do you enjoy most about living there?" } as ExamTask & { kind: TaskKind },
           { id: "det-is", section: "Adaptive test", type: "Interactive Speaking", instruction: "Answer the spoken question in about 35 seconds, like a conversation.", timeSec: 45, kind: "speak", tts: "What kind of music do you enjoy, and when do you usually listen to it?", prompt: "Answer the question you hear." } as ExamTask & { kind: TaskKind },
+      { id: "det-lat2", section: "Adaptive test", type: "Listen and Type", instruction: "Type the sentence you hear.", timeSec: 60, kind: "dictation", tts: "Please remember to bring your passport to the interview tomorrow.", answer: "Please remember to bring your passport to the interview tomorrow." } as ExamTask & { kind: TaskKind },
+      { id: "det-fib2", section: "Adaptive test", type: "Fill in the Blanks", instruction: "Complete the unfinished word. Type the full word.", timeSec: 20, kind: "fill", prompt: "The children were very exc____ about the school trip. Type the full word.", answer: "excited" } as ExamTask & { kind: TaskKind },
     ] as (ExamTask & { kind: TaskKind })[],
   },
   {
@@ -156,6 +162,48 @@ export const EXAMS: ExamInfo[] = [
       { id: "tof-interview", section: "Speaking", type: "Take an Interview", instruction: "Answer the interview question. Speak for about 45 seconds.", timeSec: 60, kind: "speak", tts: "Tell me about a teacher who helped you learn something important. What did this teacher do?", prompt: "Answer the interview question you hear." } as ExamTask & { kind: TaskKind },
       { id: "tof-integrated", section: "Speaking", type: "Integrated Speaking (read + listen + speak)", instruction: "Read the notice, listen to the student, then summarize the student's opinion and reasons.", timeSec: 90, kind: "speak", passage: "NOTICE: The university will close the campus café at 6 p.m. instead of 9 p.m. to save energy.", tts: "I think this is a bad idea. Many students study in the café in the evening because the library is full. Also, students who work part-time jobs can only eat dinner after seven. Closing early will make campus life harder for us.", prompt: "Summarize the student's opinion and reasons." } as ExamTask & { kind: TaskKind },
           { id: "tof-acad2", section: "Reading", type: "Read an Academic Passage", instruction: "Read and answer.", timeSec: 180, kind: "mcq", passage: "Photosynthesis allows plants to convert sunlight, water and carbon dioxide into oxygen and energy-rich sugars. This process supports nearly all life on Earth, either directly or indirectly, because animals depend on plants for food and oxygen.", prompt: "Why is photosynthesis important for animals?", options: ["Animals perform photosynthesis", "Animals depend on plants for food and oxygen", "Plants need animals for sunlight", "Sugars turn into sunlight"], answer: "Animals depend on plants for food and oxygen", explanation: "Stated in the final sentence." } as ExamTask & { kind: TaskKind },
+      { id: "tof-lcr2", section: "Listening", type: "Listen and Choose a Response", instruction: "Listen and choose the best response.", timeSec: 60, kind: "mcq", tts: "Excuse me, could you tell me where the admissions office is?", prompt: "Best response?", options: ["It is on the second floor, next to the library.", "I was admitted last year.", "The office opens at nine.", "Yes, I could."], answer: "It is on the second floor, next to the library.", explanation: "It directly gives the location asked for." } as ExamTask & { kind: TaskKind },
+      { id: "tof-ctw2", section: "Reading", type: "Complete the Words", instruction: "Complete the missing word. Type the full word.", timeSec: 60, kind: "fill", prompt: "Students should sub____ their applications before the deadline. Type the full word.", answer: "submit" } as ExamTask & { kind: TaskKind },
+    ] as (ExamTask & { kind: TaskKind })[],
+  },
+  {
+    id: "german",
+    name: "German A1–B1 (Goethe-style)",
+    short: "German",
+    tagline: "German for study and life in Germany: Hören, Lesen, Schreiben, Sprechen from A1 to B1, in the style of Goethe-Institut exams.",
+    duration: "A1 about 65 min · B1 about 3 hours (real exam)",
+    scoreScale: "CEFR levels A1, A2, B1 (B1 pass = 60%)",
+    format: [
+      { part: "Hören (Listening)", time: "A1 20 min · B1 40 min", tasks: "Short dialogues, announcements, everyday conversations" },
+      { part: "Lesen (Reading)", time: "A1 25 min · B1 65 min", tasks: "Signs, messages, short articles, advertisements" },
+      { part: "Schreiben (Writing)", time: "A1 20 min · B1 60 min", tasks: "Form filling, short message/email, opinion text" },
+      { part: "Sprechen (Speaking)", time: "A1 15 min · B1 15 min", tasks: "Introduce yourself, ask/answer questions, plan something together, present a topic" },
+    ],
+    scoreNote: "Goethe exams report pass/fail per level (B1 needs 60% in each module). Your practice estimate below only shows which level your objective answers look closest to.",
+    tips: [
+      { section: "Hören", tips: ["Listen for numbers, times, places and prices first — they are asked most.", "In announcements, the important information usually comes after 'Achtung' or a place name.", "Practise with German audio daily, even 10 minutes: numbers and times must become automatic."] },
+      { section: "Lesen", tips: ["Read the questions before the text, then search for matching words.", "Learn the article with every noun: der/die/das Tisch — never the noun alone.", "Watch negation: 'nicht' and 'kein' often make a statement false."] },
+      { section: "Schreiben", tips: ["A1 message: greeting, reason, one detail, closing — 4 short correct sentences beat long broken ones.", "B1 email: use connectors (weil, deshalb, aber, zuerst, dann) and check verb position: verb second, and at the end after weil/dass.", "Always check: capital nouns, verb ending, article."] },
+      { section: "Sprechen", tips: ["Prepare your self-introduction until it is automatic: name, country, city, job/study, hobby, languages.", "Asking questions is tested too — practise W-questions (Wo? Wann? Wie viel?) and yes/no questions.", "Speak in full sentences, slowly and clearly; small mistakes are fine if you keep going."] },
+    ],
+    tasks: [
+      { id: "de-hoeren1", section: "Hören", type: "Hören A1 — Short dialogue", instruction: "Listen and answer. (A1)", timeSec: 60, kind: "mcq", ttsLang: "de-DE", tts: "Guten Tag! Ich möchte ein Ticket nach München, bitte. Der Zug fährt um zehn Uhr fünfzehn von Gleis drei ab.", prompt: "Um wie viel Uhr fährt der Zug ab?", options: ["9:15", "10:15", "10:50", "3:00"], answer: "10:15", explanation: "'zehn Uhr fünfzehn' = 10:15. Gleis drei = platform 3." },
+      { id: "de-hoeren2", section: "Hören", type: "Hören A1 — Announcement", instruction: "Listen to the announcement and answer. (A1)", timeSec: 60, kind: "mcq", ttsLang: "de-DE", tts: "Achtung, liebe Kunden! Heute sind Bananen im Angebot: ein Kilo kostet nur einen Euro. Das Angebot gilt nur heute.", prompt: "Was kostet ein Kilo Bananen heute?", options: ["2 Euro", "1 Euro", "50 Cent", "3 Euro"], answer: "1 Euro", explanation: "'ein Kilo kostet nur einen Euro'." },
+      { id: "de-hoeren3", section: "Hören", type: "Hören A2 — Conversation", instruction: "Listen and answer. (A2)", timeSec: 90, kind: "mcq", ttsLang: "de-DE", tts: "Anna: Kommst du morgen zu meiner Party? Ben: Ich würde gern kommen, aber ich muss arbeiten. Ich komme später, gegen neun Uhr. Anna: Gut, wir fangen um sieben an, aber du kannst später kommen.", prompt: "Wann kommt Ben zur Party?", options: ["Um sieben Uhr", "Um neun Uhr", "Er kommt nicht", "Morgen früh"], answer: "Um neun Uhr", explanation: "Ben must work first and comes 'gegen neun Uhr' (around nine)." },
+      { id: "de-hoeren4", section: "Hören", type: "Hören B1 — Dictation", instruction: "Listen and type the sentence exactly. Umlauts can be typed as ae/oe/ue. (B1)", timeSec: 90, kind: "dictation", ttsLang: "de-DE", tts: "Ich lerne Deutsch, weil ich in Deutschland studieren möchte.", answer: "Ich lerne Deutsch, weil ich in Deutschland studieren möchte." },
+      { id: "de-lesen1", section: "Lesen", type: "Lesen A1 — Sign", instruction: "Read the sign and answer. (A1)", timeSec: 60, kind: "mcq", passage: "SCHWIMMBAD — Geöffnet: Montag bis Freitag 7–21 Uhr, Samstag und Sonntag 9–18 Uhr. Eintritt: Erwachsene 5 Euro, Kinder 2 Euro.", prompt: "Wann öffnet das Schwimmbad am Sonntag?", options: ["Um 7 Uhr", "Um 9 Uhr", "Um 18 Uhr", "Um 21 Uhr"], answer: "Um 9 Uhr", explanation: "Saturday and Sunday: 9–18 Uhr." },
+      { id: "de-lesen2", section: "Lesen", type: "Lesen A2 — Message", instruction: "Read the message and answer. (A2)", timeSec: 90, kind: "mcq", passage: "Hallo Sara, ich kann heute nicht zum Deutschkurs kommen, weil ich krank bin. Kannst du mir bitte die Hausaufgaben schicken? Vielen Dank! Liebe Grüße, Tom", prompt: "Warum kommt Tom nicht zum Kurs?", options: ["Er hat keine Zeit", "Er ist krank", "Er ist im Urlaub", "Der Kurs fällt aus"], answer: "Er ist krank", explanation: "'weil ich krank bin' = because I am ill." },
+      { id: "de-lesen3", section: "Lesen", type: "Lesen B1 — Article", instruction: "Read the text and answer. (B1)", timeSec: 120, kind: "mcq", passage: "Immer mehr Studierende in Deutschland arbeiten neben dem Studium. Eine Umfrage zeigt: Zwei von drei Studierenden haben einen Nebenjob. Die meisten arbeiten in Cafés, Büros oder als Nachhilfelehrer. Experten warnen aber: Wer mehr als 15 Stunden pro Woche arbeitet, hat oft schlechtere Noten.", prompt: "Was sagt der Text über Studierende mit Nebenjob?", options: ["Nur wenige Studierende arbeiten", "Die meisten arbeiten in Fabriken", "Zwei von drei Studierenden haben einen Nebenjob", "Arbeiten verbessert immer die Noten"], answer: "Zwei von drei Studierenden haben einen Nebenjob", explanation: "Stated directly. Experts warn that over 15 hours/week often means worse grades." },
+      { id: "de-gram1", section: "Lesen", type: "Grammatik A1 — Article", instruction: "Choose the correct article. (A1)", timeSec: 30, kind: "mcq", prompt: "______ Universität ist in der Stadtmitte.", options: ["Der", "Die", "Das", "Den"], answer: "Die", explanation: "die Universität (feminine). Nouns ending in -tät are always die." },
+      { id: "de-gram2", section: "Lesen", type: "Grammatik A2 — Verb position", instruction: "Choose the correct sentence. (A2)", timeSec: 45, kind: "mcq", prompt: "Which sentence is correct?", options: ["Ich lerne Deutsch, weil ich möchte in Deutschland studieren.", "Ich lerne Deutsch, weil ich in Deutschland studieren möchte.", "Ich lerne Deutsch, weil möchte ich in Deutschland studieren.", "Ich lerne Deutsch, weil ich studieren in Deutschland möchte."], answer: "Ich lerne Deutsch, weil ich in Deutschland studieren möchte.", explanation: "After 'weil' the conjugated verb goes to the end: ... studieren möchte." },
+      { id: "de-gram3", section: "Lesen", type: "Grammatik B1 — Fill in the blank", instruction: "Type the missing word. (B1)", timeSec: 60, kind: "fill", prompt: "Gestern ______ ich den ganzen Tag für die Prüfung gelernt. (haben, past tense)", answer: "habe", explanation: "Perfekt with haben: ich habe ... gelernt." },
+      { id: "de-vocab1", section: "Lesen", type: "Wortschatz A1 — Real or fake word", instruction: "Is each word a real German word? (A1)", timeSec: 60, kind: "words", words: [ { word: "Bahnhof", real: true }, { word: "Flomper", real: false }, { word: "Frühstück", real: true }, { word: "Snargel", real: false }, { word: "Krankenhaus", real: true }, { word: "Trebalo", real: false }, { word: "Geburtstag", real: true }, { word: "Quibber", real: false } ] },
+      { id: "de-schreiben1", section: "Schreiben", type: "Schreiben A1 — Short message", instruction: "Write a short message (about 30 words). (A1)", timeSec: 600, kind: "write", minWords: 25, prompt: "Ihr Freund lädt Sie am Samstag zum Essen ein. Schreiben Sie eine Nachricht: Danken Sie für die Einladung, sagen Sie, dass Sie kommen, und fragen Sie, was Sie mitbringen sollen." },
+      { id: "de-schreiben2", section: "Schreiben", type: "Schreiben B1 — Email", instruction: "Write an email (about 80 words). Use connectors like weil, deshalb, aber. (B1)", timeSec: 1200, kind: "write", minWords: 70, prompt: "Sie möchten einen Deutschkurs in einer Sprachschule machen. Schreiben Sie eine E-Mail an die Schule: Stellen Sie sich kurz vor, fragen Sie nach Kurszeiten und Preisen, und fragen Sie, ob es einen Test am Anfang gibt." },
+      { id: "de-sprechen1", section: "Sprechen", type: "Sprechen A1 — Introduce yourself", instruction: "Speak for about 1 minute. (A1)", timeSec: 90, kind: "speak", prompt: "Stellen Sie sich vor: Wie heißen Sie? Woher kommen Sie? Wo wohnen Sie? Was machen Sie beruflich oder was studieren Sie? Was sind Ihre Hobbys? Welche Sprachen sprechen Sie?" },
+      { id: "de-sprechen2", section: "Sprechen", type: "Sprechen A2 — Ask questions", instruction: "Ask questions out loud, like in the exam pair work. (A2)", timeSec: 90, kind: "speak", prompt: "Thema: Wochenende. Stellen Sie vier Fragen an Ihren Partner / Ihre Partnerin zum Thema Wochenende (zum Beispiel: Was machst du am Samstag?). Beantworten Sie dann selbst eine Frage zum Thema." },
+      { id: "de-sprechen3", section: "Sprechen", type: "Sprechen B1 — Present a topic", instruction: "Present the topic for about 2 minutes: introduction, your experience, advantages/disadvantages, your opinion. (B1)", timeSec: 180, kind: "speak", prompt: "Thema: Deutsch lernen online oder in einer Sprachschule? Präsentieren Sie das Thema und sagen Sie Ihre Meinung mit Gründen." },
+      { id: "de-sprechen4", section: "Sprechen", type: "Sprechen B1 — Read aloud", instruction: "Read the text aloud clearly. (B1 pronunciation practice)", timeSec: 60, kind: "readaloud", prompt: "Viele junge Menschen möchten in Deutschland studieren, weil die Universitäten gut sind und das Studium oft kostenlos ist. Dafür müssen sie aber Deutsch lernen und eine Prüfung bestehen." },
     ] as (ExamTask & { kind: TaskKind })[],
   },
 ];
@@ -168,13 +216,18 @@ export function getExam(id: string): ExamInfo | undefined {
 export function estimateScore(exam: ExamId, percent: number): string {
   const p = Math.max(0, Math.min(100, percent));
   if (exam === "pte") return `${Math.round(10 + (p / 100) * 80)} / 90`;
+  if (exam === "german") return p >= 80 ? "B1-ready range" : p >= 55 ? "A2–B1 range" : p >= 30 ? "A1–A2 range" : "A1 starter range";
   if (exam === "duolingo") return `${Math.round((10 + (p / 100) * 150) / 5) * 5} / 160`;
   const band = 1 + (p / 100) * 5;
   return `${Math.round((p / 100) * 120)} / 120 · ${(Math.round(band * 2) / 2).toFixed(1)} / 6 (2026 scale)`;
 }
 
 export function normalizeAnswer(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  // Umlaut-tolerant: ä/ö/ü/ß and ae/oe/ue/ss spellings compare equal,
+  // so German answers typed without an umlaut keyboard still count.
+  return text.toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
 
 /** Word-level similarity 0–1 for dictation / read-aloud checking. */
@@ -189,6 +242,7 @@ export function wordSimilarity(expected: string, actual: string): number {
 const TYPE_ORDER: Record<string, string[]> = {
   pte: ["Read Aloud","Repeat Sentence","Describe Image","Retell Lecture","Answer Short Question","Summarize Group Discussion","Respond to a Situation","Summarize Written Text","Write Essay","Reading & Writing: Fill in the Blanks","Multiple Choice, Single Answer","Re-order Paragraphs","Summarize Spoken Text","Highlight Correct Summary","Select Missing Word","Highlight Incorrect Words","Listening: Fill in the Blanks","Write from Dictation"],
   duolingo: ["Read and Select","Fill in the Blanks","Read and Complete","Listen and Type","Interactive Reading","Interactive Reading — Title the Passage","Interactive Listening","Write About the Photo","Interactive Writing","Speak About the Photo","Read, Then Speak","Interactive Speaking","Writing Sample","Speaking Sample"],
+  german: ["Hören A1 — Short dialogue","Hören A1 — Announcement","Hören A2 — Conversation","Hören B1 — Dictation","Lesen A1 — Sign","Lesen A2 — Message","Lesen B1 — Article","Grammatik A1 — Article","Grammatik A2 — Verb position","Grammatik B1 — Fill in the blank","Wortschatz A1 — Real or fake word","Schreiben A1 — Short message","Schreiben B1 — Email","Sprechen A1 — Introduce yourself","Sprechen A2 — Ask questions","Sprechen B1 — Present a topic","Sprechen B1 — Read aloud"],
   toefl: ["Complete the Words","Read in Daily Life","Read an Academic Passage","Listen and Choose a Response","Listen to a Conversation","Listen to an Announcement","Listen to an Academic Talk","Build a Sentence","Write an Email","Write for an Academic Discussion","Listen and Repeat","Take an Interview","Integrated Speaking (read + listen + speak)"],
 };
 for (const exam of EXAMS) {
