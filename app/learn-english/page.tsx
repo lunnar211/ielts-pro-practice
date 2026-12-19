@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Gamepad2, PenLine, Play, Trophy } from "lucide-react";
 import { LESSONS } from "@/lib/learn-english";
+import CourseProgress from "@/components/learn-english/CourseProgress";
 
 export const metadata: Metadata = {
   title: "Learn English — Zero to Hero | IELTS Pro Practice",
@@ -14,6 +15,7 @@ const GROUPS: { heading: string; steps: [number, number] }[] = [
   { heading: "The basics", steps: [1, 2] },
   { heading: "Tenses", steps: [3, 11] },
   { heading: "Go further", steps: [12, 17] },
+  { heading: "Use it: sentences, speaking & Band 6+", steps: [18, 20] },
 ];
 
 const GAMES = [
@@ -55,8 +57,8 @@ export default function LearnEnglishPage() {
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-7 text-muted dark:text-mutedDark">
                 Start from zero and build up to the tenses, modals and phrasal
-                verbs you need for IELTS. 17 short lessons with pictures,
-                timelines and games. Free, no sign-in — start at Step 1.
+                verbs you need for IELTS. {LESSONS.length} short lessons with pictures,
+                timelines, games and simple Nepali explanations (नेपालीमा पनि बुझाइएको छ). Free, no sign-in — start at Step 1.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href="/learn-english/what-is-a-verb" className="btn-primary min-h-[52px] px-7 text-base">
@@ -84,8 +86,9 @@ export default function LearnEnglishPage() {
       {/* Your path */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <h2 className="text-2xl font-extrabold sm:text-3xl">Your path</h2>
+        <CourseProgress slugs={LESSONS.map((l) => l.slug)} />
         <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
-          17 steps, in order. Each one takes a few minutes — read it, look at
+          {LESSONS.length} steps, in order. Each one takes a few minutes — read it, look at
           the examples, then check yourself.
         </p>
         {GROUPS.map((group) => {

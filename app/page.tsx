@@ -145,8 +145,9 @@ export default function HomePage() {
           <div className="flex-1">
             <h2 className="text-2xl font-extrabold">Learn English — Zero to Hero</h2>
             <p className="mt-2 max-w-2xl leading-7 text-muted dark:text-mutedDark">
-              Verbs, tenses, modals and phrasal verbs, step by step from zero
-              — with pictures, timelines and games. Free, no sign-in.
+              English from basics: verbs, helping verbs, tenses, sentence building,
+              speaking drills and Band 6 mistake drills — with simple Nepali
+              explanations, quizzes and progress. Free, no sign-in.
             </p>
           </div>
           <Link

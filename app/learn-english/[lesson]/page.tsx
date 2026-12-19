@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight, Sigma } from "lucide-react";
 import { LESSONS, type Lesson } from "@/lib/learn-english";
+import { NEPALI_SUMMARIES } from "@/lib/basics-course";
 import MarkDoneButton from "@/components/learn-english/MarkDoneButton";
 import MiniCheck from "@/components/learn-english/MiniCheck";
 import TenseTimeline from "@/components/learn-english/TenseTimeline";
@@ -59,6 +60,13 @@ export default function LessonPage({ params }: { params: { lesson: string } }) {
       <p className="mt-4 max-w-3xl text-lg leading-7 text-muted dark:text-mutedDark">
         {lesson.intro}
       </p>
+
+      {NEPALI_SUMMARIES[lesson.slug] && (
+        <div className="card-sand mt-6">
+          <p className="text-sm font-bold uppercase tracking-wide text-terra dark:text-terra-light">नेपालीमा छोटकरीमा</p>
+          <p className="mt-1 leading-7 text-ink dark:text-inkDark">{NEPALI_SUMMARIES[lesson.slug]}</p>
+        </div>
+      )}
 
       <div className="mt-6">
         <MarkDoneButton slug={lesson.slug} />

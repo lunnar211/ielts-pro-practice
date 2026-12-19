@@ -1,4 +1,5 @@
 // English Zero to Hero - grammar lessons for IELTS learners.
+import { EXTRA_LESSONS } from "./basics-course";
 // Simple English only. Rules follow standard British Council / IDP /
 // Cambridge grammar. No invented rules. British spelling used throughout.
 
@@ -36,7 +37,7 @@ export interface Lesson {
   miniCheck: MiniCheck[];
 }
 
-export const LESSONS: Lesson[] = [
+const CORE_LESSONS: Lesson[] = [
   {
     slug: "what-is-a-verb",
     step: 1,
@@ -1646,6 +1647,8 @@ export const LESSONS: Lesson[] = [
     ],
   },
 ];
+
+export const LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];
 
 export const IRREGULAR_VERBS: { base: string; past: string; participle: string; group: string }[] = [
   { base: "cut", past: "cut", participle: "cut", group: "same" },
