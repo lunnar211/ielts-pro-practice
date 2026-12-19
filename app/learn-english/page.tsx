@@ -67,6 +67,9 @@ export default function LearnEnglishPage() {
                 <Link href="#games" className="btn-secondary min-h-[52px] px-7 text-base">
                   <Gamepad2 className="h-4 w-4" aria-hidden /> Play a game
                 </Link>
+                <Link href="/zero-to-hero" className="btn-secondary min-h-[52px] px-7 text-base">
+                  IELTS module guides <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
               </div>
             </div>
             <div className="overflow-hidden rounded-2xl border border-line dark:border-lineDark">
