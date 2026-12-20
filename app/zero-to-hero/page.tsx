@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Download, Headphones, Mic, PenLine } from "lucide-react";
+import { ArrowRight, BookOpen, Download, Headphones, Mic, Monitor, PenLine } from "lucide-react";
 import { GUIDES, DISCLAIMER } from "@/lib/zero-to-hero";
 
 export const metadata: Metadata = {
@@ -55,6 +55,20 @@ export default function ZeroToHeroPage() {
           );
         })}
       </div>
+
+      <section className="card mt-12">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-tint text-accent dark:bg-accent-tintDark dark:text-accent-light">
+          <Monitor className="h-6 w-6" aria-hidden />
+        </span>
+        <h2 className="mt-4 text-2xl font-extrabold">IELTS on computer — step by step</h2>
+        <p className="mt-2 leading-7 text-muted dark:text-mutedDark">
+          Taking the computer test? Booking, check-in, login, screen tools, Listening/Reading/Writing
+          on screen, results in 1–5 days — all 8 steps in order, with a quiz and typing-speed practice.
+        </p>
+        <Link href="/zero-to-hero/computer" className="btn-primary mt-5 min-h-[48px] px-6">
+          Computer test guide <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </section>
 
       <section className="card-sand mt-12">
         <h2 className="text-2xl font-extrabold">Your daily routine (all modules)</h2>
