@@ -4,6 +4,7 @@ import { DM_Sans, Nunito } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
 import PwaInstall from "@/components/PwaInstall";
+import PostHogAnalytics from "@/components/PostHogAnalytics";
 import "./globals.css";
 
 // Warm-classroom typography, site-wide: Nunito for headings, DM Sans
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <PwaInstall />
+          <PostHogAnalytics />
           <footer className="bg-chalk text-chalkText">
             <div className="mx-auto max-w-6xl px-4 py-10">
               <p className="font-display text-lg font-extrabold">
@@ -81,6 +83,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Free IELTS preparation — practise all four modules, get instant
                 band scores and AI marking. No account needed. Not affiliated
                 with the British Council, IDP or Cambridge.
+              </p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-chalkMuted">
+                Privacy: we may count page views with PostHog (page path
+                only — no cookies, no session recording, never your
+                answers or recordings; Do Not Track respected).
               </p>
               <nav className="mt-5 flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
                 {FOOTER_LINKS.map((link) => (

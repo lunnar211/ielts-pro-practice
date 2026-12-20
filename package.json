@@ -36,7 +36,8 @@
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",
-    "assets": "@capacitor/assets generate --ios --android"
+    "assets": "@capacitor/assets generate --ios --android",
+    "test": "node scripts/test-backend-stack.mjs"
   },
   "version": "0.1.0"
 }

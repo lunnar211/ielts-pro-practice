@@ -305,3 +305,7 @@ npx cap open ios          # pick a team in Signing & Capabilities,
 
 A Google Play / Apple developer account is needed only to publish to the
 stores; the PWA install above needs no account at all.
+
+## Backend stack
+
+OpenCode, GitHub CI, Neon, Cloudflare, PostHog and Dodo Payments status, env vars and owner taps: see [docs/BACKEND-STACK.md](docs/BACKEND-STACK.md).
