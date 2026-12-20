@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { href: "/speaking-rooms", label: "Speaking Rooms" },
   { href: "/ai-speaking-partner", label: "AI Partner" },
   { href: "/calculator", label: "Calculator" },
+  { href: "/resources", label: "Resources" },
   { href: "/band-descriptors", label: "Band Guide" },
   { href: "/dashboard", label: "Dashboard" },
 ];
