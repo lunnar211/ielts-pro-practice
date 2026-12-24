@@ -47,6 +47,7 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
   other: {
+    "google-adsense-account": "ca-pub-2231619318636842",
     "mobile-web-app-capable": "yes",
   },
 };
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${dmSans.className} ${nunito.variable} ${dmSans.variable}`}>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2231619318636842" crossOrigin="anonymous"></script>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Header />
           <main className="min-h-screen bg-paper font-body text-ink dark:bg-paperDark dark:text-inkDark">
