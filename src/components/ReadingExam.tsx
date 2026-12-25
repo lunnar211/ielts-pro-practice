@@ -222,7 +222,7 @@ export default function ReadingExam({
 
         <h2 className="mt-10 text-xl font-semibold">Question review</h2>
         <div className="mt-4 space-y-8">
-          {test.reading.passages.map((passage) => (
+          {test.reading.passages.map((passage, passageIndex) => (
             <section key={passage.id} aria-label={passage.title}>
               <h3 className="text-lg font-semibold">{passage.title}</h3>
               <ol className="mt-3 space-y-4">
@@ -250,7 +250,7 @@ export default function ReadingExam({
                         >
                           {review.correct ? "✓ Correct" : "✗ Incorrect"}
                         </span>{" "}
-                        — {questionLabel(question, index)} · {question.id}
+                        — {questionLabel(question, test.reading.passages.slice(0, passageIndex).reduce((n, p) => n + p.questions.length, 0) + index)} · {question.id}
                       </p>
                       <p className="mt-2 text-ink dark:text-inkDark">
                         {question.prompt}
@@ -388,7 +388,7 @@ export default function ReadingExam({
               className="rounded-2xl border border-line bg-surface p-5 dark:border-lineDark dark:bg-surfaceDark"
             >
               <h2 className="text-lg font-semibold">
-                Questions — Passage {passageIndex + 1}: {passage.title}
+                Questions {test.reading.passages.slice(0, passageIndex).reduce((n, p) => n + p.questions.length, 0) + 1}–{test.reading.passages.slice(0, passageIndex + 1).reduce((n, p) => n + p.questions.length, 0)} — Passage {passageIndex + 1}: {passage.title}
               </h2>
               <ol className="mt-4 space-y-6">
                 {passage.questions.map((question, index) => (
@@ -396,7 +396,7 @@ export default function ReadingExam({
                     <fieldset>
                       <legend className="text-sm font-medium leading-relaxed">
                         <span className="font-bold">
-                          {questionLabel(question, index)} · {question.id}
+                          {questionLabel(question, test.reading.passages.slice(0, passageIndex).reduce((n, p) => n + p.questions.length, 0) + index)} · {question.id}
                         </span>{" "}
                         — {question.prompt}
                       </legend>

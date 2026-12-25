@@ -3,22 +3,24 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { GraduationCap, Moon, Sun, Type } from "lucide-react";
+import { ChevronDown, GraduationCap, Moon, Sun, Type } from "lucide-react";
 
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
+const PRIMARY_LINKS = [
   { href: "/practice", label: "Practice" },
-  { href: "/exams", label: "More Exams" },
   { href: "/learn-english", label: "Learn English" },
-  { href: "/learn-game", label: "English Quest" },
-  { href: "/dictionary", label: "Dictionary" },
-  { href: "/speaking-rooms", label: "Speaking Rooms" },
-  { href: "/ai-speaking-partner", label: "AI Partner" },
+  { href: "/speaking-rooms", label: "Speaking" },
   { href: "/calculator", label: "Calculator" },
-  { href: "/resources", label: "Resources" },
-  { href: "/band-descriptors", label: "Band Guide" },
   { href: "/dashboard", label: "Dashboard" },
 ];
+const MORE_LINKS = [
+  { href: "/exams", label: "More Exams" },
+  { href: "/learn-game", label: "English Quest" },
+  { href: "/dictionary", label: "Dictionary" },
+  { href: "/ai-speaking-partner", label: "AI Partner" },
+  { href: "/resources", label: "Resources" },
+  { href: "/band-descriptors", label: "Band Guide" },
+];
+const NAV_LINKS = [...PRIMARY_LINKS, ...MORE_LINKS];
 
 const iconBtn =
   "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-line p-3 text-muted hover:bg-sand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:border-lineDark dark:text-mutedDark dark:hover:bg-sandDark";
@@ -62,7 +64,7 @@ export default function Header() {
           </span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => (
+          {PRIMARY_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -71,6 +73,18 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
+          <details className="group relative">
+            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1 rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-sand hover:text-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:text-mutedDark dark:hover:bg-sandDark dark:hover:text-accent-light [&::-webkit-details-marker]:hidden">
+              More <ChevronDown className="h-4 w-4" aria-hidden />
+            </summary>
+            <div className="absolute right-0 top-full z-50 mt-1 min-w-48 rounded-xl border border-line bg-paper p-1.5 shadow-lg dark:border-lineDark dark:bg-paperDark">
+              {MORE_LINKS.map((link) => (
+                <Link key={link.href} href={link.href} className="flex min-h-[44px] items-center rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-sand hover:text-accent dark:text-mutedDark dark:hover:bg-sandDark dark:hover:text-accent-light">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </details>
         </nav>
         <div className="flex items-center gap-2">
           <button

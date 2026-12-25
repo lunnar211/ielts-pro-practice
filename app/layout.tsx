@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { DM_Sans, Nunito } from "next/font/google";
+import { DM_Sans, Noto_Sans_Devanagari, Nunito } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
 import PwaInstall from "@/components/PwaInstall";
@@ -13,6 +13,12 @@ const nunito = Nunito({
   subsets: ["latin"],
   weight: ["700", "800", "900"],
   variable: "--font-nunito",
+});
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "700"],
+  variable: "--font-devanagari",
+  display: "swap",
 });
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -67,7 +73,7 @@ const FOOTER_LINKS = [
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${dmSans.className} ${nunito.variable} ${dmSans.variable}`}>
+      <body className={`${dmSans.className} ${nunito.variable} ${dmSans.variable} ${notoDevanagari.variable}`}>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2231619318636842" crossOrigin="anonymous"></script>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Header />
