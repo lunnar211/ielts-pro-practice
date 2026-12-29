@@ -28,6 +28,13 @@ const ROUTES = [
   "/calculator",
   "/band-descriptors",
   "/dashboard",
+  "/guides",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/zero-to-hero",
+  "/resources",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

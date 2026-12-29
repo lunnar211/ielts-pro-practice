@@ -120,6 +120,11 @@ const FOOTER_LINKS = [
   { href: "/calculator", label: "Calculator" },
   { href: "/band-descriptors", label: "Band Guide" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/guides", label: "Guides" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
